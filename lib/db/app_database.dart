@@ -1,0 +1,112 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift_sqflite/drift_sqflite.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+part 'app_database.g.dart';
+
+class Users extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get nome => text()();
+  TextColumn get telefone => text().nullable()();
+  TextColumn get email => text().customConstraint('UNIQUE NOT NULL')();
+  TextColumn get password => text().nullable()();
+  TextColumn get tipo => text().withDefault(const Constant('vendedor'))();
+  IntColumn get ativo => integer().withDefault(const Constant(1))();
+  TextColumn get createdAt => text().nullable()();
+  IntColumn get syncStatus => integer().withDefault(const Constant(0))();
+  IntColumn get serverId => integer().nullable()();
+  TextColumn get updatedAt => text().nullable()();
+}
+
+class Products extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get serverId => integer().nullable()();
+  TextColumn get nome => text()();
+  TextColumn get tipo => text()();
+  RealColumn get precoUnitario => real()();
+  IntColumn get ativo => integer().withDefault(const Constant(1))();
+  IntColumn get syncStatus => integer().withDefault(const Constant(0))();
+  TextColumn get updatedAt => text().nullable()();
+}
+
+class Reports extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get serverId => integer().nullable()();
+  IntColumn get vendedorId => integer().nullable()();
+  TextColumn get data => text().nullable()();
+  RealColumn get dinheiroMao => real().nullable()();
+  RealColumn get tpa => real().nullable()();
+  RealColumn get totalCaixa => real().nullable()();
+  RealColumn get totalVendas => real().nullable()();
+  IntColumn get syncStatus => integer().withDefault(const Constant(0))();
+  TextColumn get updatedAt => text().nullable()();
+}
+
+class ReportItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get reportId => integer().nullable()();
+  IntColumn get produtoId => integer().nullable()();
+  IntColumn get entrada => integer().withDefault(const Constant(0))();
+  IntColumn get resto => integer().withDefault(const Constant(0))();
+  IntColumn get saida => integer().withDefault(const Constant(0))();
+  RealColumn get valorVendido => real().nullable()();
+  RealColumn get lucro => real().nullable()();
+  IntColumn get syncStatus => integer().withDefault(const Constant(0))();
+  IntColumn get serverId => integer().nullable()();
+  TextColumn get updatedAt => text().nullable()();
+}
+
+@DriftDatabase(tables: [Users, Products, Reports, ReportItems])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(_openConnection());
+
+  @override
+  int get schemaVersion => 1;
+
+  Future<User?> getUserByEmail(String email) {
+    return (select(
+      users,
+    )..where((u) => u.email.equals(email))).getSingleOrNull();
+  }
+
+  Future<User?> getUserByEmailAndPassword(String email, String password) {
+    return (select(users)..where(
+          (u) =>
+              u.email.equals(email) &
+              u.password.equals(password) &
+              u.ativo.equals(1),
+        ))
+        .getSingleOrNull();
+  }
+
+  Future<bool> adminExists() async {
+    final user =
+        await (select(users)
+              ..where((u) => u.tipo.equals('admin'))
+              ..limit(1))
+            .getSingleOrNull();
+    return user != null;
+  }
+
+  Future<User?> userById(int id) {
+    return (select(users)..where((u) => u.id.equals(id))).getSingleOrNull();
+  }
+
+  Future<List<User>> getVendedores() {
+    return (select(users)
+          ..where((u) => u.tipo.equals('vendedor'))
+          ..orderBy([(u) => OrderingTerm(expression: u.nome)]))
+        .get();
+  }
+}
+
+LazyDatabase _openConnection() {
+  return LazyDatabase(() async {
+    final dbFolder = await getApplicationDocumentsDirectory();
+    final file = File(p.join(dbFolder.path, 'meu_app.sqlite'));
+    return SqfliteQueryExecutor(path: file.path, logStatements: false);
+  });
+}
