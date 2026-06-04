@@ -70,7 +70,18 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant('vendedor'),
+    defaultValue: const Constant('admin'),
+  );
+  static const VerificationMeta _gestorIdMeta = const VerificationMeta(
+    'gestorId',
+  );
+  @override
+  late final GeneratedColumn<int> gestorId = GeneratedColumn<int>(
+    'gestor_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _ativoMeta = const VerificationMeta('ativo');
   @override
@@ -135,6 +146,7 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
     email,
     password,
     tipo,
+    gestorId,
     ativo,
     createdAt,
     syncStatus,
@@ -188,6 +200,12 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
       context.handle(
         _tipoMeta,
         tipo.isAcceptableOrUnknown(data['tipo']!, _tipoMeta),
+      );
+    }
+    if (data.containsKey('gestor_id')) {
+      context.handle(
+        _gestorIdMeta,
+        gestorId.isAcceptableOrUnknown(data['gestor_id']!, _gestorIdMeta),
       );
     }
     if (data.containsKey('ativo')) {
@@ -253,6 +271,10 @@ class $UsersTable extends Users with TableInfo<$UsersTable, User> {
         DriftSqlType.string,
         data['${effectivePrefix}tipo'],
       )!,
+      gestorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}gestor_id'],
+      ),
       ativo: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}ativo'],
@@ -289,6 +311,7 @@ class User extends DataClass implements Insertable<User> {
   final String email;
   final String? password;
   final String tipo;
+  final int? gestorId;
   final int ativo;
   final String? createdAt;
   final int syncStatus;
@@ -301,6 +324,7 @@ class User extends DataClass implements Insertable<User> {
     required this.email,
     this.password,
     required this.tipo,
+    this.gestorId,
     required this.ativo,
     this.createdAt,
     required this.syncStatus,
@@ -320,6 +344,9 @@ class User extends DataClass implements Insertable<User> {
       map['password'] = Variable<String>(password);
     }
     map['tipo'] = Variable<String>(tipo);
+    if (!nullToAbsent || gestorId != null) {
+      map['gestor_id'] = Variable<int>(gestorId);
+    }
     map['ativo'] = Variable<int>(ativo);
     if (!nullToAbsent || createdAt != null) {
       map['created_at'] = Variable<String>(createdAt);
@@ -346,6 +373,9 @@ class User extends DataClass implements Insertable<User> {
           ? const Value.absent()
           : Value(password),
       tipo: Value(tipo),
+      gestorId: gestorId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gestorId),
       ativo: Value(ativo),
       createdAt: createdAt == null && nullToAbsent
           ? const Value.absent()
@@ -372,6 +402,7 @@ class User extends DataClass implements Insertable<User> {
       email: serializer.fromJson<String>(json['email']),
       password: serializer.fromJson<String?>(json['password']),
       tipo: serializer.fromJson<String>(json['tipo']),
+      gestorId: serializer.fromJson<int?>(json['gestorId']),
       ativo: serializer.fromJson<int>(json['ativo']),
       createdAt: serializer.fromJson<String?>(json['createdAt']),
       syncStatus: serializer.fromJson<int>(json['syncStatus']),
@@ -389,6 +420,7 @@ class User extends DataClass implements Insertable<User> {
       'email': serializer.toJson<String>(email),
       'password': serializer.toJson<String?>(password),
       'tipo': serializer.toJson<String>(tipo),
+      'gestorId': serializer.toJson<int?>(gestorId),
       'ativo': serializer.toJson<int>(ativo),
       'createdAt': serializer.toJson<String?>(createdAt),
       'syncStatus': serializer.toJson<int>(syncStatus),
@@ -404,6 +436,7 @@ class User extends DataClass implements Insertable<User> {
     String? email,
     Value<String?> password = const Value.absent(),
     String? tipo,
+    Value<int?> gestorId = const Value.absent(),
     int? ativo,
     Value<String?> createdAt = const Value.absent(),
     int? syncStatus,
@@ -416,6 +449,7 @@ class User extends DataClass implements Insertable<User> {
     email: email ?? this.email,
     password: password.present ? password.value : this.password,
     tipo: tipo ?? this.tipo,
+    gestorId: gestorId.present ? gestorId.value : this.gestorId,
     ativo: ativo ?? this.ativo,
     createdAt: createdAt.present ? createdAt.value : this.createdAt,
     syncStatus: syncStatus ?? this.syncStatus,
@@ -430,6 +464,7 @@ class User extends DataClass implements Insertable<User> {
       email: data.email.present ? data.email.value : this.email,
       password: data.password.present ? data.password.value : this.password,
       tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      gestorId: data.gestorId.present ? data.gestorId.value : this.gestorId,
       ativo: data.ativo.present ? data.ativo.value : this.ativo,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       syncStatus: data.syncStatus.present
@@ -449,6 +484,7 @@ class User extends DataClass implements Insertable<User> {
           ..write('email: $email, ')
           ..write('password: $password, ')
           ..write('tipo: $tipo, ')
+          ..write('gestorId: $gestorId, ')
           ..write('ativo: $ativo, ')
           ..write('createdAt: $createdAt, ')
           ..write('syncStatus: $syncStatus, ')
@@ -466,6 +502,7 @@ class User extends DataClass implements Insertable<User> {
     email,
     password,
     tipo,
+    gestorId,
     ativo,
     createdAt,
     syncStatus,
@@ -482,6 +519,7 @@ class User extends DataClass implements Insertable<User> {
           other.email == this.email &&
           other.password == this.password &&
           other.tipo == this.tipo &&
+          other.gestorId == this.gestorId &&
           other.ativo == this.ativo &&
           other.createdAt == this.createdAt &&
           other.syncStatus == this.syncStatus &&
@@ -496,6 +534,7 @@ class UsersCompanion extends UpdateCompanion<User> {
   final Value<String> email;
   final Value<String?> password;
   final Value<String> tipo;
+  final Value<int?> gestorId;
   final Value<int> ativo;
   final Value<String?> createdAt;
   final Value<int> syncStatus;
@@ -508,6 +547,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     this.email = const Value.absent(),
     this.password = const Value.absent(),
     this.tipo = const Value.absent(),
+    this.gestorId = const Value.absent(),
     this.ativo = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -521,6 +561,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     required String email,
     this.password = const Value.absent(),
     this.tipo = const Value.absent(),
+    this.gestorId = const Value.absent(),
     this.ativo = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.syncStatus = const Value.absent(),
@@ -535,6 +576,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     Expression<String>? email,
     Expression<String>? password,
     Expression<String>? tipo,
+    Expression<int>? gestorId,
     Expression<int>? ativo,
     Expression<String>? createdAt,
     Expression<int>? syncStatus,
@@ -548,6 +590,7 @@ class UsersCompanion extends UpdateCompanion<User> {
       if (email != null) 'email': email,
       if (password != null) 'password': password,
       if (tipo != null) 'tipo': tipo,
+      if (gestorId != null) 'gestor_id': gestorId,
       if (ativo != null) 'ativo': ativo,
       if (createdAt != null) 'created_at': createdAt,
       if (syncStatus != null) 'sync_status': syncStatus,
@@ -563,6 +606,7 @@ class UsersCompanion extends UpdateCompanion<User> {
     Value<String>? email,
     Value<String?>? password,
     Value<String>? tipo,
+    Value<int?>? gestorId,
     Value<int>? ativo,
     Value<String?>? createdAt,
     Value<int>? syncStatus,
@@ -576,6 +620,7 @@ class UsersCompanion extends UpdateCompanion<User> {
       email: email ?? this.email,
       password: password ?? this.password,
       tipo: tipo ?? this.tipo,
+      gestorId: gestorId ?? this.gestorId,
       ativo: ativo ?? this.ativo,
       createdAt: createdAt ?? this.createdAt,
       syncStatus: syncStatus ?? this.syncStatus,
@@ -605,6 +650,9 @@ class UsersCompanion extends UpdateCompanion<User> {
     if (tipo.present) {
       map['tipo'] = Variable<String>(tipo.value);
     }
+    if (gestorId.present) {
+      map['gestor_id'] = Variable<int>(gestorId.value);
+    }
     if (ativo.present) {
       map['ativo'] = Variable<int>(ativo.value);
     }
@@ -632,6 +680,7 @@ class UsersCompanion extends UpdateCompanion<User> {
           ..write('email: $email, ')
           ..write('password: $password, ')
           ..write('tipo: $tipo, ')
+          ..write('gestorId: $gestorId, ')
           ..write('ativo: $ativo, ')
           ..write('createdAt: $createdAt, ')
           ..write('syncStatus: $syncStatus, ')
@@ -660,17 +709,6 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
       'PRIMARY KEY AUTOINCREMENT',
     ),
   );
-  static const VerificationMeta _serverIdMeta = const VerificationMeta(
-    'serverId',
-  );
-  @override
-  late final GeneratedColumn<int> serverId = GeneratedColumn<int>(
-    'server_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _nomeMeta = const VerificationMeta('nome');
   @override
   late final GeneratedColumn<String> nome = GeneratedColumn<String>(
@@ -689,15 +727,26 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _precoUnitarioMeta = const VerificationMeta(
-    'precoUnitario',
+  static const VerificationMeta _precoVendaMeta = const VerificationMeta(
+    'precoVenda',
   );
   @override
-  late final GeneratedColumn<double> precoUnitario = GeneratedColumn<double>(
-    'preco_unitario',
+  late final GeneratedColumn<double> precoVenda = GeneratedColumn<double>(
+    'preco_venda',
     aliasedName,
     false,
     type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _gestorIdMeta = const VerificationMeta(
+    'gestorId',
+  );
+  @override
+  late final GeneratedColumn<int> gestorId = GeneratedColumn<int>(
+    'gestor_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
   static const VerificationMeta _ativoMeta = const VerificationMeta('ativo');
@@ -722,6 +771,28 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<int> serverId = GeneratedColumn<int>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -736,12 +807,14 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    serverId,
     nome,
     tipo,
-    precoUnitario,
+    precoVenda,
+    gestorId,
     ativo,
     syncStatus,
+    serverId,
+    createdAt,
     updatedAt,
   ];
   @override
@@ -759,12 +832,6 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
-    if (data.containsKey('server_id')) {
-      context.handle(
-        _serverIdMeta,
-        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
-      );
-    }
     if (data.containsKey('nome')) {
       context.handle(
         _nomeMeta,
@@ -781,16 +848,21 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     } else if (isInserting) {
       context.missing(_tipoMeta);
     }
-    if (data.containsKey('preco_unitario')) {
+    if (data.containsKey('preco_venda')) {
       context.handle(
-        _precoUnitarioMeta,
-        precoUnitario.isAcceptableOrUnknown(
-          data['preco_unitario']!,
-          _precoUnitarioMeta,
-        ),
+        _precoVendaMeta,
+        precoVenda.isAcceptableOrUnknown(data['preco_venda']!, _precoVendaMeta),
       );
     } else if (isInserting) {
-      context.missing(_precoUnitarioMeta);
+      context.missing(_precoVendaMeta);
+    }
+    if (data.containsKey('gestor_id')) {
+      context.handle(
+        _gestorIdMeta,
+        gestorId.isAcceptableOrUnknown(data['gestor_id']!, _gestorIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gestorIdMeta);
     }
     if (data.containsKey('ativo')) {
       context.handle(
@@ -802,6 +874,18 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
       context.handle(
         _syncStatusMeta,
         syncStatus.isAcceptableOrUnknown(data['sync_status']!, _syncStatusMeta),
+      );
+    }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
     if (data.containsKey('updated_at')) {
@@ -823,10 +907,6 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      serverId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}server_id'],
-      ),
       nome: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}nome'],
@@ -835,9 +915,13 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.string,
         data['${effectivePrefix}tipo'],
       )!,
-      precoUnitario: attachedDatabase.typeMapping.read(
+      precoVenda: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
-        data['${effectivePrefix}preco_unitario'],
+        data['${effectivePrefix}preco_venda'],
+      )!,
+      gestorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}gestor_id'],
       )!,
       ativo: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -847,6 +931,14 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.int,
         data['${effectivePrefix}sync_status'],
       )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}updated_at'],
@@ -862,35 +954,43 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
 
 class Product extends DataClass implements Insertable<Product> {
   final int id;
-  final int? serverId;
   final String nome;
   final String tipo;
-  final double precoUnitario;
+  final double precoVenda;
+  final int gestorId;
   final int ativo;
   final int syncStatus;
+  final int? serverId;
+  final String? createdAt;
   final String? updatedAt;
   const Product({
     required this.id,
-    this.serverId,
     required this.nome,
     required this.tipo,
-    required this.precoUnitario,
+    required this.precoVenda,
+    required this.gestorId,
     required this.ativo,
     required this.syncStatus,
+    this.serverId,
+    this.createdAt,
     this.updatedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
+    map['nome'] = Variable<String>(nome);
+    map['tipo'] = Variable<String>(tipo);
+    map['preco_venda'] = Variable<double>(precoVenda);
+    map['gestor_id'] = Variable<int>(gestorId);
+    map['ativo'] = Variable<int>(ativo);
+    map['sync_status'] = Variable<int>(syncStatus);
     if (!nullToAbsent || serverId != null) {
       map['server_id'] = Variable<int>(serverId);
     }
-    map['nome'] = Variable<String>(nome);
-    map['tipo'] = Variable<String>(tipo);
-    map['preco_unitario'] = Variable<double>(precoUnitario);
-    map['ativo'] = Variable<int>(ativo);
-    map['sync_status'] = Variable<int>(syncStatus);
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<String>(createdAt);
+    }
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<String>(updatedAt);
     }
@@ -900,14 +1000,18 @@ class Product extends DataClass implements Insertable<Product> {
   ProductsCompanion toCompanion(bool nullToAbsent) {
     return ProductsCompanion(
       id: Value(id),
+      nome: Value(nome),
+      tipo: Value(tipo),
+      precoVenda: Value(precoVenda),
+      gestorId: Value(gestorId),
+      ativo: Value(ativo),
+      syncStatus: Value(syncStatus),
       serverId: serverId == null && nullToAbsent
           ? const Value.absent()
           : Value(serverId),
-      nome: Value(nome),
-      tipo: Value(tipo),
-      precoUnitario: Value(precoUnitario),
-      ativo: Value(ativo),
-      syncStatus: Value(syncStatus),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
@@ -921,12 +1025,14 @@ class Product extends DataClass implements Insertable<Product> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Product(
       id: serializer.fromJson<int>(json['id']),
-      serverId: serializer.fromJson<int?>(json['serverId']),
       nome: serializer.fromJson<String>(json['nome']),
       tipo: serializer.fromJson<String>(json['tipo']),
-      precoUnitario: serializer.fromJson<double>(json['precoUnitario']),
+      precoVenda: serializer.fromJson<double>(json['precoVenda']),
+      gestorId: serializer.fromJson<int>(json['gestorId']),
       ativo: serializer.fromJson<int>(json['ativo']),
       syncStatus: serializer.fromJson<int>(json['syncStatus']),
+      serverId: serializer.fromJson<int?>(json['serverId']),
+      createdAt: serializer.fromJson<String?>(json['createdAt']),
       updatedAt: serializer.fromJson<String?>(json['updatedAt']),
     );
   }
@@ -935,48 +1041,56 @@ class Product extends DataClass implements Insertable<Product> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'serverId': serializer.toJson<int?>(serverId),
       'nome': serializer.toJson<String>(nome),
       'tipo': serializer.toJson<String>(tipo),
-      'precoUnitario': serializer.toJson<double>(precoUnitario),
+      'precoVenda': serializer.toJson<double>(precoVenda),
+      'gestorId': serializer.toJson<int>(gestorId),
       'ativo': serializer.toJson<int>(ativo),
       'syncStatus': serializer.toJson<int>(syncStatus),
+      'serverId': serializer.toJson<int?>(serverId),
+      'createdAt': serializer.toJson<String?>(createdAt),
       'updatedAt': serializer.toJson<String?>(updatedAt),
     };
   }
 
   Product copyWith({
     int? id,
-    Value<int?> serverId = const Value.absent(),
     String? nome,
     String? tipo,
-    double? precoUnitario,
+    double? precoVenda,
+    int? gestorId,
     int? ativo,
     int? syncStatus,
+    Value<int?> serverId = const Value.absent(),
+    Value<String?> createdAt = const Value.absent(),
     Value<String?> updatedAt = const Value.absent(),
   }) => Product(
     id: id ?? this.id,
-    serverId: serverId.present ? serverId.value : this.serverId,
     nome: nome ?? this.nome,
     tipo: tipo ?? this.tipo,
-    precoUnitario: precoUnitario ?? this.precoUnitario,
+    precoVenda: precoVenda ?? this.precoVenda,
+    gestorId: gestorId ?? this.gestorId,
     ativo: ativo ?? this.ativo,
     syncStatus: syncStatus ?? this.syncStatus,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
   );
   Product copyWithCompanion(ProductsCompanion data) {
     return Product(
       id: data.id.present ? data.id.value : this.id,
-      serverId: data.serverId.present ? data.serverId.value : this.serverId,
       nome: data.nome.present ? data.nome.value : this.nome,
       tipo: data.tipo.present ? data.tipo.value : this.tipo,
-      precoUnitario: data.precoUnitario.present
-          ? data.precoUnitario.value
-          : this.precoUnitario,
+      precoVenda: data.precoVenda.present
+          ? data.precoVenda.value
+          : this.precoVenda,
+      gestorId: data.gestorId.present ? data.gestorId.value : this.gestorId,
       ativo: data.ativo.present ? data.ativo.value : this.ativo,
       syncStatus: data.syncStatus.present
           ? data.syncStatus.value
           : this.syncStatus,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -985,12 +1099,14 @@ class Product extends DataClass implements Insertable<Product> {
   String toString() {
     return (StringBuffer('Product(')
           ..write('id: $id, ')
-          ..write('serverId: $serverId, ')
           ..write('nome: $nome, ')
           ..write('tipo: $tipo, ')
-          ..write('precoUnitario: $precoUnitario, ')
+          ..write('precoVenda: $precoVenda, ')
+          ..write('gestorId: $gestorId, ')
           ..write('ativo: $ativo, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('serverId: $serverId, ')
+          ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -999,12 +1115,14 @@ class Product extends DataClass implements Insertable<Product> {
   @override
   int get hashCode => Object.hash(
     id,
-    serverId,
     nome,
     tipo,
-    precoUnitario,
+    precoVenda,
+    gestorId,
     ativo,
     syncStatus,
+    serverId,
+    createdAt,
     updatedAt,
   );
   @override
@@ -1012,86 +1130,103 @@ class Product extends DataClass implements Insertable<Product> {
       identical(this, other) ||
       (other is Product &&
           other.id == this.id &&
-          other.serverId == this.serverId &&
           other.nome == this.nome &&
           other.tipo == this.tipo &&
-          other.precoUnitario == this.precoUnitario &&
+          other.precoVenda == this.precoVenda &&
+          other.gestorId == this.gestorId &&
           other.ativo == this.ativo &&
           other.syncStatus == this.syncStatus &&
+          other.serverId == this.serverId &&
+          other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
 
 class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<int> id;
-  final Value<int?> serverId;
   final Value<String> nome;
   final Value<String> tipo;
-  final Value<double> precoUnitario;
+  final Value<double> precoVenda;
+  final Value<int> gestorId;
   final Value<int> ativo;
   final Value<int> syncStatus;
+  final Value<int?> serverId;
+  final Value<String?> createdAt;
   final Value<String?> updatedAt;
   const ProductsCompanion({
     this.id = const Value.absent(),
-    this.serverId = const Value.absent(),
     this.nome = const Value.absent(),
     this.tipo = const Value.absent(),
-    this.precoUnitario = const Value.absent(),
+    this.precoVenda = const Value.absent(),
+    this.gestorId = const Value.absent(),
     this.ativo = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   ProductsCompanion.insert({
     this.id = const Value.absent(),
-    this.serverId = const Value.absent(),
     required String nome,
     required String tipo,
-    required double precoUnitario,
+    required double precoVenda,
+    required int gestorId,
     this.ativo = const Value.absent(),
     this.syncStatus = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : nome = Value(nome),
        tipo = Value(tipo),
-       precoUnitario = Value(precoUnitario);
+       precoVenda = Value(precoVenda),
+       gestorId = Value(gestorId);
   static Insertable<Product> custom({
     Expression<int>? id,
-    Expression<int>? serverId,
     Expression<String>? nome,
     Expression<String>? tipo,
-    Expression<double>? precoUnitario,
+    Expression<double>? precoVenda,
+    Expression<int>? gestorId,
     Expression<int>? ativo,
     Expression<int>? syncStatus,
+    Expression<int>? serverId,
+    Expression<String>? createdAt,
     Expression<String>? updatedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (serverId != null) 'server_id': serverId,
       if (nome != null) 'nome': nome,
       if (tipo != null) 'tipo': tipo,
-      if (precoUnitario != null) 'preco_unitario': precoUnitario,
+      if (precoVenda != null) 'preco_venda': precoVenda,
+      if (gestorId != null) 'gestor_id': gestorId,
       if (ativo != null) 'ativo': ativo,
       if (syncStatus != null) 'sync_status': syncStatus,
+      if (serverId != null) 'server_id': serverId,
+      if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
 
   ProductsCompanion copyWith({
     Value<int>? id,
-    Value<int?>? serverId,
     Value<String>? nome,
     Value<String>? tipo,
-    Value<double>? precoUnitario,
+    Value<double>? precoVenda,
+    Value<int>? gestorId,
     Value<int>? ativo,
     Value<int>? syncStatus,
+    Value<int?>? serverId,
+    Value<String?>? createdAt,
     Value<String?>? updatedAt,
   }) {
     return ProductsCompanion(
       id: id ?? this.id,
-      serverId: serverId ?? this.serverId,
       nome: nome ?? this.nome,
       tipo: tipo ?? this.tipo,
-      precoUnitario: precoUnitario ?? this.precoUnitario,
+      precoVenda: precoVenda ?? this.precoVenda,
+      gestorId: gestorId ?? this.gestorId,
       ativo: ativo ?? this.ativo,
       syncStatus: syncStatus ?? this.syncStatus,
+      serverId: serverId ?? this.serverId,
+      createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -1102,23 +1237,29 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (serverId.present) {
-      map['server_id'] = Variable<int>(serverId.value);
-    }
     if (nome.present) {
       map['nome'] = Variable<String>(nome.value);
     }
     if (tipo.present) {
       map['tipo'] = Variable<String>(tipo.value);
     }
-    if (precoUnitario.present) {
-      map['preco_unitario'] = Variable<double>(precoUnitario.value);
+    if (precoVenda.present) {
+      map['preco_venda'] = Variable<double>(precoVenda.value);
+    }
+    if (gestorId.present) {
+      map['gestor_id'] = Variable<int>(gestorId.value);
     }
     if (ativo.present) {
       map['ativo'] = Variable<int>(ativo.value);
     }
     if (syncStatus.present) {
       map['sync_status'] = Variable<int>(syncStatus.value);
+    }
+    if (serverId.present) {
+      map['server_id'] = Variable<int>(serverId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
     }
     if (updatedAt.present) {
       map['updated_at'] = Variable<String>(updatedAt.value);
@@ -1130,12 +1271,14 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   String toString() {
     return (StringBuffer('ProductsCompanion(')
           ..write('id: $id, ')
-          ..write('serverId: $serverId, ')
           ..write('nome: $nome, ')
           ..write('tipo: $tipo, ')
-          ..write('precoUnitario: $precoUnitario, ')
+          ..write('precoVenda: $precoVenda, ')
+          ..write('gestorId: $gestorId, ')
           ..write('ativo: $ativo, ')
           ..write('syncStatus: $syncStatus, ')
+          ..write('serverId: $serverId, ')
+          ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -2427,6 +2570,7 @@ typedef $$UsersTableCreateCompanionBuilder =
       required String email,
       Value<String?> password,
       Value<String> tipo,
+      Value<int?> gestorId,
       Value<int> ativo,
       Value<String?> createdAt,
       Value<int> syncStatus,
@@ -2441,6 +2585,7 @@ typedef $$UsersTableUpdateCompanionBuilder =
       Value<String> email,
       Value<String?> password,
       Value<String> tipo,
+      Value<int?> gestorId,
       Value<int> ativo,
       Value<String?> createdAt,
       Value<int> syncStatus,
@@ -2483,6 +2628,11 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
 
   ColumnFilters<String> get tipo => $composableBuilder(
     column: $table.tipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get gestorId => $composableBuilder(
+    column: $table.gestorId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2551,6 +2701,11 @@ class $$UsersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get gestorId => $composableBuilder(
+    column: $table.gestorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get ativo => $composableBuilder(
     column: $table.ativo,
     builder: (column) => ColumnOrderings(column),
@@ -2604,6 +2759,9 @@ class $$UsersTableAnnotationComposer
   GeneratedColumn<String> get tipo =>
       $composableBuilder(column: $table.tipo, builder: (column) => column);
 
+  GeneratedColumn<int> get gestorId =>
+      $composableBuilder(column: $table.gestorId, builder: (column) => column);
+
   GeneratedColumn<int> get ativo =>
       $composableBuilder(column: $table.ativo, builder: (column) => column);
 
@@ -2656,6 +2814,7 @@ class $$UsersTableTableManager
                 Value<String> email = const Value.absent(),
                 Value<String?> password = const Value.absent(),
                 Value<String> tipo = const Value.absent(),
+                Value<int?> gestorId = const Value.absent(),
                 Value<int> ativo = const Value.absent(),
                 Value<String?> createdAt = const Value.absent(),
                 Value<int> syncStatus = const Value.absent(),
@@ -2668,6 +2827,7 @@ class $$UsersTableTableManager
                 email: email,
                 password: password,
                 tipo: tipo,
+                gestorId: gestorId,
                 ativo: ativo,
                 createdAt: createdAt,
                 syncStatus: syncStatus,
@@ -2682,6 +2842,7 @@ class $$UsersTableTableManager
                 required String email,
                 Value<String?> password = const Value.absent(),
                 Value<String> tipo = const Value.absent(),
+                Value<int?> gestorId = const Value.absent(),
                 Value<int> ativo = const Value.absent(),
                 Value<String?> createdAt = const Value.absent(),
                 Value<int> syncStatus = const Value.absent(),
@@ -2694,6 +2855,7 @@ class $$UsersTableTableManager
                 email: email,
                 password: password,
                 tipo: tipo,
+                gestorId: gestorId,
                 ativo: ativo,
                 createdAt: createdAt,
                 syncStatus: syncStatus,
@@ -2725,23 +2887,27 @@ typedef $$UsersTableProcessedTableManager =
 typedef $$ProductsTableCreateCompanionBuilder =
     ProductsCompanion Function({
       Value<int> id,
-      Value<int?> serverId,
       required String nome,
       required String tipo,
-      required double precoUnitario,
+      required double precoVenda,
+      required int gestorId,
       Value<int> ativo,
       Value<int> syncStatus,
+      Value<int?> serverId,
+      Value<String?> createdAt,
       Value<String?> updatedAt,
     });
 typedef $$ProductsTableUpdateCompanionBuilder =
     ProductsCompanion Function({
       Value<int> id,
-      Value<int?> serverId,
       Value<String> nome,
       Value<String> tipo,
-      Value<double> precoUnitario,
+      Value<double> precoVenda,
+      Value<int> gestorId,
       Value<int> ativo,
       Value<int> syncStatus,
+      Value<int?> serverId,
+      Value<String?> createdAt,
       Value<String?> updatedAt,
     });
 
@@ -2759,11 +2925,6 @@ class $$ProductsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get serverId => $composableBuilder(
-    column: $table.serverId,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<String> get nome => $composableBuilder(
     column: $table.nome,
     builder: (column) => ColumnFilters(column),
@@ -2774,8 +2935,13 @@ class $$ProductsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<double> get precoUnitario => $composableBuilder(
-    column: $table.precoUnitario,
+  ColumnFilters<double> get precoVenda => $composableBuilder(
+    column: $table.precoVenda,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get gestorId => $composableBuilder(
+    column: $table.gestorId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2786,6 +2952,16 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<int> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2809,11 +2985,6 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get serverId => $composableBuilder(
-    column: $table.serverId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get nome => $composableBuilder(
     column: $table.nome,
     builder: (column) => ColumnOrderings(column),
@@ -2824,8 +2995,13 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get precoUnitario => $composableBuilder(
-    column: $table.precoUnitario,
+  ColumnOrderings<double> get precoVenda => $composableBuilder(
+    column: $table.precoVenda,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get gestorId => $composableBuilder(
+    column: $table.gestorId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2836,6 +3012,16 @@ class $$ProductsTableOrderingComposer
 
   ColumnOrderings<int> get syncStatus => $composableBuilder(
     column: $table.syncStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2857,19 +3043,19 @@ class $$ProductsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get serverId =>
-      $composableBuilder(column: $table.serverId, builder: (column) => column);
-
   GeneratedColumn<String> get nome =>
       $composableBuilder(column: $table.nome, builder: (column) => column);
 
   GeneratedColumn<String> get tipo =>
       $composableBuilder(column: $table.tipo, builder: (column) => column);
 
-  GeneratedColumn<double> get precoUnitario => $composableBuilder(
-    column: $table.precoUnitario,
+  GeneratedColumn<double> get precoVenda => $composableBuilder(
+    column: $table.precoVenda,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get gestorId =>
+      $composableBuilder(column: $table.gestorId, builder: (column) => column);
 
   GeneratedColumn<int> get ativo =>
       $composableBuilder(column: $table.ativo, builder: (column) => column);
@@ -2878,6 +3064,12 @@ class $$ProductsTableAnnotationComposer
     column: $table.syncStatus,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
   GeneratedColumn<String> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -2912,41 +3104,49 @@ class $$ProductsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<int?> serverId = const Value.absent(),
                 Value<String> nome = const Value.absent(),
                 Value<String> tipo = const Value.absent(),
-                Value<double> precoUnitario = const Value.absent(),
+                Value<double> precoVenda = const Value.absent(),
+                Value<int> gestorId = const Value.absent(),
                 Value<int> ativo = const Value.absent(),
                 Value<int> syncStatus = const Value.absent(),
+                Value<int?> serverId = const Value.absent(),
+                Value<String?> createdAt = const Value.absent(),
                 Value<String?> updatedAt = const Value.absent(),
               }) => ProductsCompanion(
                 id: id,
-                serverId: serverId,
                 nome: nome,
                 tipo: tipo,
-                precoUnitario: precoUnitario,
+                precoVenda: precoVenda,
+                gestorId: gestorId,
                 ativo: ativo,
                 syncStatus: syncStatus,
+                serverId: serverId,
+                createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
-                Value<int?> serverId = const Value.absent(),
                 required String nome,
                 required String tipo,
-                required double precoUnitario,
+                required double precoVenda,
+                required int gestorId,
                 Value<int> ativo = const Value.absent(),
                 Value<int> syncStatus = const Value.absent(),
+                Value<int?> serverId = const Value.absent(),
+                Value<String?> createdAt = const Value.absent(),
                 Value<String?> updatedAt = const Value.absent(),
               }) => ProductsCompanion.insert(
                 id: id,
-                serverId: serverId,
                 nome: nome,
                 tipo: tipo,
-                precoUnitario: precoUnitario,
+                precoVenda: precoVenda,
+                gestorId: gestorId,
                 ativo: ativo,
                 syncStatus: syncStatus,
+                serverId: serverId,
+                createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0

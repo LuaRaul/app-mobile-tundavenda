@@ -4,24 +4,39 @@ import 'package:drift/drift.dart';
 import 'package:drift_sqflite/drift_sqflite.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-
+import 'tables/products.dart';
 part 'app_database.g.dart';
 
 class Users extends Table {
   IntColumn get id => integer().autoIncrement()();
+
   TextColumn get nome => text()();
+
   TextColumn get telefone => text().nullable()();
+
   TextColumn get email => text().customConstraint('UNIQUE NOT NULL')();
+
   TextColumn get password => text().nullable()();
-  TextColumn get tipo => text().withDefault(const Constant('vendedor'))();
+
+  // admin | vendedor
+  TextColumn get tipo => text().withDefault(const Constant('admin'))();
+
+  // NULL = gestor
+  // ID do gestor = vendedor
+  IntColumn get gestorId => integer().nullable()();
+
   IntColumn get ativo => integer().withDefault(const Constant(1))();
+
   TextColumn get createdAt => text().nullable()();
+
   IntColumn get syncStatus => integer().withDefault(const Constant(0))();
+
   IntColumn get serverId => integer().nullable()();
+
   TextColumn get updatedAt => text().nullable()();
 }
 
-class Products extends Table {
+/*class Products extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get serverId => integer().nullable()();
   TextColumn get nome => text()();
@@ -30,7 +45,7 @@ class Products extends Table {
   IntColumn get ativo => integer().withDefault(const Constant(1))();
   IntColumn get syncStatus => integer().withDefault(const Constant(0))();
   TextColumn get updatedAt => text().nullable()();
-}
+}*/
 
 class Reports extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -64,7 +79,23 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration {
+    return MigrationStrategy(
+      onCreate: (Migrator m) async {
+        await m.createAll();
+      },
+      onUpgrade: (Migrator m, int from, int to) async {
+        // Handle migrations from previous versions if needed
+        if (from < 2) {
+          // Add migration logic here for upgrading to version 2
+          // For now, just recreate tables if migrating from v1
+        }
+      },
+    );
+  }
 
   Future<User?> getUserByEmail(String email) {
     return (select(

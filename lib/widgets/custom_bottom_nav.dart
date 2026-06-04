@@ -5,6 +5,7 @@ import '../screens/report_form_screen.dart';
 import '../screens/products_screen.dart';
 import '../screens/vendors_screen.dart';
 import '../screens/more_screen.dart';
+import '../screens/vendors/vendors_screen.dart';
 
 class CustomBottomNav extends StatelessWidget {
   final int currentIndex;
@@ -18,7 +19,7 @@ class CustomBottomNav extends StatelessWidget {
       const DashboardScreen(),
       const ReportFormScreen(),
       const ProductsScreen(),
-      //const VendorsScreen(),
+      const VendorsScreen(),
       const MoreScreen(),
     ];
 

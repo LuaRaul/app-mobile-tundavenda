@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../screens/vendors/vendors_screen.dart';
 
 class DashboardActions extends StatelessWidget {
   const DashboardActions({super.key});
@@ -56,7 +57,12 @@ class DashboardActions extends StatelessWidget {
             title: "Gerir Vendedores",
             subtitle: "Administrar vendedores",
             color: const Color(0xFF8B5CF6),
-            onTap: () {},
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const VendorsScreen()),
+              );
+            },
           ),
 
           _actionCard(

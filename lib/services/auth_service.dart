@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-
+import 'package:bcrypt/bcrypt.dart';
 import '../db/app_database.dart' as db;
 import 'database_service.dart';
 import 'session_service.dart';
@@ -24,7 +24,7 @@ class AuthService {
     if (existing.isNotEmpty) {
       throw Exception('Já existe um utilizador com este email.');
     }
-
+    final hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
     return await dbClient
         .into(dbClient.users)
         .insert(
@@ -32,7 +32,7 @@ class AuthService {
             nome: Value(nome),
             telefone: Value(telefone),
             email: Value(email),
-            password: Value(password),
+            password: Value(hashedPassword),
             tipo: Value(tipo),
             ativo: Value(1),
             createdAt: Value(DateTime.now().toIso8601String()),
@@ -41,7 +41,7 @@ class AuthService {
   }
 
   // LOGIN
-  Future<Map<String, dynamic>?> login({
+  /*Future<Map<String, dynamic>?> login({
     required String email,
     required String password,
   }) async {
@@ -50,6 +50,28 @@ class AuthService {
     final user = await dbClient.getUserByEmailAndPassword(email, password);
 
     if (user == null) {
+      return null;
+    }
+
+    await SessionService.saveUserId(user.id);
+
+    return user.toJson();
+  }*/
+  Future<Map<String, dynamic>?> login({
+    required String email,
+    required String password,
+  }) async {
+    final dbClient = await _databaseService.database;
+
+    final user = await dbClient.getUserByEmail(email);
+
+    if (user == null) {
+      return null;
+    }
+
+    final validPassword = BCrypt.checkpw(password, user.password ?? '');
+
+    if (!validPassword) {
       return null;
     }
 
@@ -95,7 +117,7 @@ class AuthService {
   }
 
   // LISTAR VENDEDORES
-  Future<List<Map<String, dynamic>>> getVendedores() async {
+  /*Future<List<Map<String, dynamic>>> getVendedores() async {
     final dbClient = await _databaseService.database;
 
     final vendors =
@@ -105,6 +127,36 @@ class AuthService {
             .get();
 
     return vendors.map((vendor) => vendor.toJson()).toList();
+  }*/
+
+  Future<List<Map<String, dynamic>>> getVendedores() async {
+    final db = await _databaseService.database;
+    final currentUser = await getCurrentUser();
+
+    if (currentUser == null) {
+      return [];
+    }
+
+    final gestorId = currentUser['id'];
+
+    final result =
+        await (db.select(db.users)..where(
+              (u) => u.tipo.equals('vendedor') & u.gestorId.equals(gestorId),
+            ))
+            .get();
+
+    return result
+        .map(
+          (u) => {
+            'id': u.id,
+            'nome': u.nome,
+            'email': u.email,
+            'telefone': u.telefone,
+            'tipo': u.tipo,
+            'gestorId': u.gestorId,
+          },
+        )
+        .toList();
   }
 
   // ALTERAR ESTADO
@@ -126,13 +178,19 @@ class AuthService {
         .write(db.UsersCompanion(password: Value(password)));
   }
 
-  // ELIMINAR UTILIZADOR
   Future<void> deleteUser(int userId) async {
+    final currentUser = await getCurrentUser();
     final dbClient = await _databaseService.database;
+
+    if (currentUser == null) {
+      throw Exception('Sessão inválida.');
+    }
+
+    final gestorId = currentUser['id'];
 
     await (dbClient.delete(
       dbClient.users,
-    )..where((u) => u.id.equals(userId))).go();
+    )..where((u) => u.id.equals(userId) & u.gestorId.equals(gestorId))).go();
   }
 
   // EXISTE ADMIN?
@@ -146,13 +204,108 @@ class AuthService {
     final exists = await adminExists();
 
     if (exists) return;
-
+    final hashedPassword = BCrypt.hashpw('123456', BCrypt.gensalt());
     await register(
       nome: 'Administrador',
       telefone: '',
       email: 'admin@tundavenda.com',
-      password: '123456',
+      password: hashedPassword,
       tipo: 'admin',
+    );
+  }
+
+  Future<int> createVendor({
+    required String nome,
+    required String telefone,
+    required String email,
+    required String password,
+    required int gestorId,
+  }) async {
+    final dbClient = await _databaseService.database;
+
+    final existing = await (dbClient.select(
+      dbClient.users,
+    )..where((u) => u.email.equals(email))).get();
+
+    if (existing.isNotEmpty) {
+      throw Exception('Já existe um utilizador com este email.');
+    }
+    final hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
+    return await dbClient
+        .into(dbClient.users)
+        .insert(
+          db.UsersCompanion(
+            nome: Value(nome),
+            telefone: Value(telefone),
+            email: Value(email),
+            password: Value(hashedPassword),
+
+            tipo: const Value('vendedor'),
+
+            gestorId: Value(gestorId),
+
+            ativo: const Value(1),
+
+            createdAt: Value(DateTime.now().toIso8601String()),
+          ),
+        );
+  }
+
+  /*Future<void> updateUser({
+    required int userId,
+    required String nome,
+    required String telefone,
+    required String email,
+    required String password,
+  }) async {
+    final dbClient = await _databaseService.database;
+
+    await (dbClient.update(
+      dbClient.users,
+    )..where((u) => u.id.equals(userId))).write(
+      db.UsersCompanion(
+        nome: Value(nome),
+        telefone: Value(telefone),
+        email: Value(email),
+      ),
+    );
+  }*/
+
+  Future<void> updateUser({
+    required int userId,
+    required String nome,
+    required String telefone,
+    required String email,
+    required String password,
+  }) async {
+    final dbClient = await _databaseService.database;
+
+    final currentUser = await getCurrentUser();
+
+    if (currentUser == null) {
+      throw Exception('Sessão inválida.');
+    }
+
+    final gestorId = currentUser['id'];
+
+    final vendedor =
+        await (dbClient.select(dbClient.users)
+              ..where((u) => u.id.equals(userId) & u.gestorId.equals(gestorId)))
+            .getSingleOrNull();
+
+    if (vendedor == null) {
+      throw Exception('Vendedor não encontrado.');
+    }
+    final hashedPassword = BCrypt.hashpw(password, BCrypt.gensalt());
+    await (dbClient.update(
+      dbClient.users,
+    )..where((u) => u.id.equals(userId))).write(
+      db.UsersCompanion(
+        nome: Value(nome),
+        telefone: Value(telefone),
+        email: Value(email),
+        password: Value(hashedPassword),
+      ),
     );
   }
 }
