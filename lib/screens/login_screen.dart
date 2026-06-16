@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'dashboard_screen.dart';
 import '../services/auth_service.dart';
+import 'main/main_screen.dart';
+import 'vendor_dashboard/vendor_main_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -498,13 +500,25 @@ class _LoginScreenState extends State<LoginScreen> {
                                             'Email ou palavra-passe inválidos.',
                                           );
                                         } else {
-                                          Navigator.pushReplacement(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) =>
-                                                  const DashboardScreen(),
-                                            ),
-                                          );
+                                          if (result['tipo'] == 'vendedor') {
+                                            Navigator.pushReplacement(
+                                              context,
+
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    const VendorMainScreen(),
+                                              ),
+                                            );
+                                          } else {
+                                            Navigator.pushReplacement(
+                                              context,
+
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    const MainScreen(),
+                                              ),
+                                            );
+                                          }
                                         }
                                       } else {
                                         // Registo offline

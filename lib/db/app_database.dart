@@ -2,8 +2,20 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift_sqflite/drift_sqflite.dart';
+import 'package:meu_app/db/tables/product_vendors.dart';
+import 'package:meu_app/db/tables/solicitation_permissions.dart';
+import 'package:meu_app/db/tables/solicitation_subtypes.dart';
+import 'package:meu_app/db/tables/solicitation_types.dart';
+import 'package:meu_app/db/tables/solicitations.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'tables/reports.dart';
+import 'tables/report_products.dart';
+import 'tables/report_categories.dart';
+import 'tables/report_entries.dart';
+import 'tables/report_attachments.dart';
+import 'tables/report_remainders.dart';
+import 'tables/report_status_history.dart';
 import 'tables/products.dart';
 part 'app_database.g.dart';
 
@@ -46,7 +58,7 @@ class Users extends Table {
   IntColumn get syncStatus => integer().withDefault(const Constant(0))();
   TextColumn get updatedAt => text().nullable()();
 }*/
-
+/*
 class Reports extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get serverId => integer().nullable()();
@@ -72,14 +84,37 @@ class ReportItems extends Table {
   IntColumn get syncStatus => integer().withDefault(const Constant(0))();
   IntColumn get serverId => integer().nullable()();
   TextColumn get updatedAt => text().nullable()();
-}
+}*/
 
-@DriftDatabase(tables: [Users, Products, Reports, ReportItems])
+@DriftDatabase(
+  tables: [
+    Users,
+    Products,
+    Reports,
+
+    ReportProducts,
+
+    ReportCategories,
+
+    ReportEntries,
+
+    ReportAttachments,
+
+    ReportRemainders,
+
+    ReportStatusHistory,
+    ProductVendors,
+    SolicitationTypes,
+    SolicitationSubtypes,
+    SolicitationPermissions,
+    Solicitations,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration {

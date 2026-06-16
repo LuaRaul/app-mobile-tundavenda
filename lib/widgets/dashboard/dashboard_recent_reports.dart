@@ -1,10 +1,109 @@
 import 'package:flutter/material.dart';
 
-class DashboardRecentReports extends StatelessWidget {
+import '../../services/dashboard_service.dart';
+
+class DashboardRecentReports extends StatefulWidget {
   const DashboardRecentReports({super.key});
 
   @override
+  State<DashboardRecentReports> createState() => _DashboardRecentReportsState();
+}
+
+class _DashboardRecentReportsState extends State<DashboardRecentReports> {
+  final DashboardService _service = DashboardService();
+
+  List<DashboardRecentReportItem> reports = [];
+
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadReports();
+  }
+
+  Future<void> _loadReports() async {
+    reports = await _service.getRecentReports();
+
+    if (!mounted) return;
+
+    setState(() {
+      loading = false;
+    });
+  }
+
+  String money(num value) {
+    final text = value.toStringAsFixed(0);
+
+    final chars = text.split('').reversed.toList();
+
+    final result = <String>[];
+
+    for (int i = 0; i < chars.length; i++) {
+      if (i > 0 && i % 3 == 0) {
+        result.add(' ');
+      }
+
+      result.add(chars[i]);
+    }
+
+    return result.reversed.join();
+  }
+
+  String statusText(int status) {
+    switch (status) {
+      case 0:
+        return 'Rascunho';
+
+      case 1:
+        return 'Pendente';
+
+      case 2:
+        return 'Validado';
+
+      case 3:
+        return 'Rejeitado';
+
+      default:
+        return 'Desconhecido';
+    }
+  }
+
+  Color statusColor(int status) {
+    switch (status) {
+      case 0:
+        return Colors.grey;
+
+      case 1:
+        return const Color(0xFFF59E0B);
+
+      case 2:
+        return const Color(0xFF22C55E);
+
+      case 3:
+        return Colors.red;
+
+      default:
+        return Colors.grey;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (loading) {
+      return const Padding(
+        padding: EdgeInsets.all(20),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (reports.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(20),
+        child: Center(child: Text('Nenhum relatório encontrado')),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.all(12),
 
@@ -31,28 +130,18 @@ class DashboardRecentReports extends StatelessWidget {
 
           const SizedBox(height: 16),
 
-          _reportCard(
-            vendedor: "Julio Antonio",
-            data: "03/06/2026",
-            valor: "0 Kz",
-            status: "Pendente",
-            statusColor: const Color(0xFFF59E0B),
-          ),
+          ...reports.map(
+            (item) => _reportCard(
+              vendedor: item.vendedor.nome,
 
-          _reportCard(
-            vendedor: "Manuel Pedro",
-            data: "02/06/2026",
-            valor: "125.400 Kz",
-            status: "Concluído",
-            statusColor: const Color(0xFF22C55E),
-          ),
+              data: item.report.dataRelatorio,
 
-          _reportCard(
-            vendedor: "Carlos Miguel",
-            data: "02/06/2026",
-            valor: "89.000 Kz",
-            status: "Concluído",
-            statusColor: const Color(0xFF22C55E),
+              valor: '${money(item.report.totalVendas)} Kz',
+
+              status: statusText(item.report.status),
+
+              statusColor: statusColor(item.report.status),
+            ),
           ),
         ],
       ),
@@ -77,10 +166,6 @@ class DashboardRecentReports extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
 
         border: Border.all(color: const Color(0xFFE5E7EB)),
-
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(.02), blurRadius: 8),
-        ],
       ),
 
       child: Row(
@@ -152,7 +237,9 @@ class DashboardRecentReports extends StatelessWidget {
 
                   style: TextStyle(
                     color: statusColor,
+
                     fontWeight: FontWeight.w600,
+
                     fontSize: 11,
                   ),
                 ),

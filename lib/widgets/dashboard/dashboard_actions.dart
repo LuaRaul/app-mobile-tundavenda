@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../screens/vendors/vendors_screen.dart';
+import '../../screens/admin_request/admin_requests_screen.dart';
 
 class DashboardActions extends StatelessWidget {
-  const DashboardActions({super.key});
+  final Function(int) onNavigate;
+
+  const DashboardActions({super.key, required this.onNavigate});
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +51,10 @@ class DashboardActions extends StatelessWidget {
             title: "Gerir Produtos",
             subtitle: "Consultar e atualizar produtos",
             color: const Color(0xFFF59E0B),
-            onTap: () {},
+
+            onTap: () {
+              onNavigate(1);
+            },
           ),
 
           _actionCard(
@@ -57,11 +62,9 @@ class DashboardActions extends StatelessWidget {
             title: "Gerir Vendedores",
             subtitle: "Administrar vendedores",
             color: const Color(0xFF8B5CF6),
+
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const VendorsScreen()),
-              );
+              onNavigate(2);
             },
           ),
 
@@ -70,7 +73,10 @@ class DashboardActions extends StatelessWidget {
             title: "Ver Relatórios",
             subtitle: "Consultar relatórios enviados",
             color: const Color(0xFFEF4444),
-            onTap: () {},
+
+            onTap: () {
+              onNavigate(3);
+            },
           ),
 
           _actionCard(
@@ -78,15 +84,23 @@ class DashboardActions extends StatelessWidget {
             title: "Solicitações",
             subtitle: "Visualizar pedidos pendentes",
             color: const Color(0xFF06B6D4),
-            onTap: () {},
-          ),
 
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AdminRequestsScreen()),
+              );
+            },
+          ),
           _actionCard(
             icon: Icons.settings_outlined,
             title: "Configurações",
             subtitle: "Definições gerais da aplicação",
             color: const Color(0xFF64748B),
-            onTap: () {},
+
+            onTap: () {
+              onNavigate(4);
+            },
           ),
         ],
       ),

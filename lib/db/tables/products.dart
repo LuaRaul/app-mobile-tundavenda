@@ -9,7 +9,7 @@ class Products extends Table {
   // Tipo/Categoria
   TextColumn get tipo => text()();
 
-  // Preço de venda
+  // Preço de vendas
   RealColumn get precoVenda => real()();
 
   // Gestor proprietário

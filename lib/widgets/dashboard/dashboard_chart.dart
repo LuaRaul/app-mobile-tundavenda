@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../services/dashboard_service.dart';
+
 class DashboardChart extends StatefulWidget {
   const DashboardChart({super.key});
 
@@ -8,6 +10,8 @@ class DashboardChart extends StatefulWidget {
 }
 
 class _DashboardChartState extends State<DashboardChart> {
+  final DashboardService _service = DashboardService();
+
   int selectedTab = 0;
 
   @override
@@ -32,6 +36,7 @@ class _DashboardChartState extends State<DashboardChart> {
           children: [
             const Text(
               "Vendas",
+
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
 
@@ -54,28 +59,69 @@ class _DashboardChartState extends State<DashboardChart> {
             const SizedBox(height: 20),
 
             SizedBox(
-              height: 220,
+              height: 240,
 
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              child: FutureBuilder<List<ChartItem>>(
+                future: _loadChartData(),
 
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-                children: [
-                  _bar(80, "Seg"),
-                  _bar(130, "Ter"),
-                  _bar(100, "Qua"),
-                  _bar(170, "Qui"),
-                  _bar(120, "Sex"),
-                  _bar(150, "Sáb"),
-                  _bar(190, "Dom"),
-                ],
+                  if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                    return const Center(child: Text('Sem dados disponíveis'));
+                  }
+
+                  final items = snapshot.data!;
+
+                  double maxValue = 0;
+
+                  for (final item in items) {
+                    if (item.value > maxValue) {
+                      maxValue = item.value;
+                    }
+                  }
+
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+
+                      children: items.map((item) {
+                        final double height = maxValue == 0
+                            ? 20.0
+                            : ((item.value / maxValue) * 180).toDouble();
+
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+
+                          child: _bar(height, item.label),
+                        );
+                      }).toList(),
+                    ),
+                  );
+                },
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Future<List<ChartItem>> _loadChartData() async {
+    switch (selectedTab) {
+      case 1:
+        return _service.getTopVendors();
+
+      case 2:
+        return _service.getTopProducts();
+
+      default:
+        return _service.getSalesLast7Days();
+    }
   }
 
   Widget _tabButton(String title, int index) {
@@ -115,8 +161,10 @@ class _DashboardChartState extends State<DashboardChart> {
       mainAxisAlignment: MainAxisAlignment.end,
 
       children: [
-        Container(
-          width: 24,
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+
+          width: 26,
           height: height,
 
           decoration: BoxDecoration(
@@ -128,7 +176,21 @@ class _DashboardChartState extends State<DashboardChart> {
 
         const SizedBox(height: 8),
 
-        Text(label, style: const TextStyle(fontSize: 12)),
+        SizedBox(
+          width: 70,
+
+          child: Text(
+            label,
+
+            textAlign: TextAlign.center,
+
+            maxLines: 3,
+
+            overflow: TextOverflow.ellipsis,
+
+            style: const TextStyle(fontSize: 11),
+          ),
+        ),
       ],
     );
   }

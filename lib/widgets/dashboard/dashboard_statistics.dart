@@ -1,10 +1,63 @@
 import 'package:flutter/material.dart';
 
-class DashboardStatistics extends StatelessWidget {
+import '../../services/dashboard_service.dart';
+
+class DashboardStatistics extends StatefulWidget {
   const DashboardStatistics({super.key});
 
   @override
+  State<DashboardStatistics> createState() => _DashboardStatisticsState();
+}
+
+class _DashboardStatisticsState extends State<DashboardStatistics> {
+  final DashboardService _service = DashboardService();
+
+  DashboardStatisticsData? statistics;
+
+  @override
+  void initState() {
+    super.initState();
+
+    loadData();
+  }
+
+  Future<void> loadData() async {
+    final result = await _service.getStatistics();
+
+    if (!mounted) return;
+
+    setState(() {
+      statistics = result;
+    });
+  }
+
+  String money(num value) {
+    final text = value.toStringAsFixed(0);
+
+    final chars = text.split('').reversed.toList();
+
+    final result = <String>[];
+
+    for (int i = 0; i < chars.length; i++) {
+      if (i > 0 && i % 3 == 0) {
+        result.add(' ');
+      }
+
+      result.add(chars[i]);
+    }
+
+    return result.reversed.join();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (statistics == null) {
+      return const Padding(
+        padding: EdgeInsets.all(20),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
 
@@ -32,8 +85,10 @@ class DashboardStatistics extends StatelessWidget {
               Expanded(
                 child: _buildCard(
                   title: "Melhor Vendedor",
-                  name: "Manuel",
-                  value: "33.8M Kz",
+
+                  name: statistics!.melhorVendedor,
+
+                  value: '${money(statistics!.totalVendas)} Kz',
                 ),
               ),
 
@@ -42,8 +97,10 @@ class DashboardStatistics extends StatelessWidget {
               Expanded(
                 child: _buildCard(
                   title: "Produto Mais Vendido",
-                  name: "TPA",
-                  value: "37944892 unidades",
+
+                  name: statistics!.produtoMaisVendido,
+
+                  value: '${statistics!.quantidadeVendida} unidades',
                 ),
               ),
             ],
@@ -90,7 +147,9 @@ class DashboardStatistics extends StatelessWidget {
 
             style: const TextStyle(
               color: Color(0xFF22C55E),
+
               fontWeight: FontWeight.w600,
+
               fontSize: 13,
             ),
           ),

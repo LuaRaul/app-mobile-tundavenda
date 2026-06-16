@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../utils/app_colors.dart';
 
-import 'dashboard_screen.dart';
 import 'login_screen.dart';
+import 'main/main_screen.dart';
+import 'vendor_dashboard/vendor_main_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -23,22 +24,35 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _initializeApp() async {
-    // Tempo mínimo da splash
     await Future.delayed(const Duration(seconds: 2));
 
     final user = await _auth.getCurrentUser();
 
     if (!mounted) return;
 
-    if (user != null) {
+    if (user == null) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const DashboardScreen()),
+
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+      );
+
+      return;
+    }
+
+    final tipo = user['tipo']?.toString().toLowerCase() ?? '';
+
+    if (tipo == 'vendedor') {
+      Navigator.pushReplacement(
+        context,
+
+        MaterialPageRoute(builder: (_) => const VendorMainScreen()),
       );
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
+
+        MaterialPageRoute(builder: (_) => const MainScreen()),
       );
     }
   }

@@ -1,10 +1,62 @@
 import 'package:flutter/material.dart';
 
-class DashboardStatsCards extends StatelessWidget {
+import '../../services/dashboard_service.dart';
+
+class DashboardStatsCards extends StatefulWidget {
   const DashboardStatsCards({super.key});
 
   @override
+  State<DashboardStatsCards> createState() => _DashboardStatsCardsState();
+}
+
+class _DashboardStatsCardsState extends State<DashboardStatsCards> {
+  final DashboardService _service = DashboardService();
+
+  DashboardMetrics? metrics;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    final result = await _service.getMetrics();
+
+    if (!mounted) return;
+
+    setState(() {
+      metrics = result;
+    });
+  }
+
+  String money(num value) {
+    final text = value.toStringAsFixed(0);
+
+    final chars = text.split('').reversed.toList();
+
+    final result = <String>[];
+
+    for (int i = 0; i < chars.length; i++) {
+      if (i > 0 && i % 3 == 0) {
+        result.add(' ');
+      }
+
+      result.add(chars[i]);
+    }
+
+    return result.reversed.join();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (metrics == null) {
+      return const Padding(
+        padding: EdgeInsets.all(20),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.all(12),
 
@@ -15,7 +67,7 @@ class DashboardStatsCards extends StatelessWidget {
               Expanded(
                 child: _buildCard(
                   title: "Vendas Hoje",
-                  value: "0 Kz",
+                  value: "${money(metrics!.vendasHoje)} Kz",
                   icon: Icons.attach_money,
                   iconColor: const Color(0xFF3B82F6),
                 ),
@@ -26,7 +78,7 @@ class DashboardStatsCards extends StatelessWidget {
               Expanded(
                 child: _buildCard(
                   title: "Relatórios",
-                  value: "0 hoje",
+                  value: "${metrics!.relatoriosHoje} hoje",
                   icon: Icons.description_outlined,
                   iconColor: const Color(0xFF22C55E),
                 ),
@@ -41,7 +93,7 @@ class DashboardStatsCards extends StatelessWidget {
               Expanded(
                 child: _buildCard(
                   title: "Produtos",
-                  value: "86 ativos",
+                  value: "${metrics!.produtosAtivos} ativos",
                   icon: Icons.inventory_2_outlined,
                   iconColor: const Color(0xFF10B981),
                 ),
@@ -52,7 +104,7 @@ class DashboardStatsCards extends StatelessWidget {
               Expanded(
                 child: _buildCard(
                   title: "Vendedores",
-                  value: "13",
+                  value: metrics!.vendedoresAtivos.toString(),
                   icon: Icons.people_outline,
                   iconColor: const Color(0xFFF59E0B),
                 ),
@@ -121,6 +173,10 @@ class DashboardStatsCards extends StatelessWidget {
 
                 Text(
                   value,
+
+                  maxLines: 1,
+
+                  overflow: TextOverflow.ellipsis,
 
                   style: const TextStyle(
                     fontSize: 16,
