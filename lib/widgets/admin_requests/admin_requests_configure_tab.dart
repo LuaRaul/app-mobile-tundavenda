@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:meu_app/core/di/service_locator.dart';
 
 import '../../services/admin_requests_service.dart';
 
@@ -11,8 +12,7 @@ class AdminRequestsConfigureTab extends StatefulWidget {
 }
 
 class _AdminRequestsConfigureTabState extends State<AdminRequestsConfigureTab> {
-  final AdminRequestsService _service = AdminRequestsService();
-
+  final AdminRequestsService _service = locator<AdminRequestsService>();
   Future<List<dynamic>>? _typesFuture;
 
   @override

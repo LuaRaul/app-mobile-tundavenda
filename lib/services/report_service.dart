@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
+import 'package:meu_app/core/di/service_locator.dart';
 import 'package:meu_app/models/report_open_result.dart';
 
 import '../db/app_database.dart';
@@ -13,7 +14,7 @@ class ReportProductDetail {
 }
 
 class ReportService {
-  final AppDatabase _db = AppDatabase();
+  final AppDatabase _db = locator<AppDatabase>();
 
   // STATUS
   static const int draft = 0;

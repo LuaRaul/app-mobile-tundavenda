@@ -1,6 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:meu_app/core/enums/solicitation_status.dart';
+import 'package:meu_app/widgets/admin_requests/admin_request_card.dart';
 
 import '../../services/admin_requests_service.dart';
+import 'package:meu_app/core/di/service_locator.dart';
+
+import 'package:meu_app/features/requests/controllers/admin_request_actions.dart';
+
+import 'package:meu_app/services/approval_service.dart';
+import 'package:meu_app/services/partial_load_service.dart';
+import 'package:meu_app/services/share_service.dart';
 
 enum RequestStatusFilter { all, pending, approved, rejected }
 
@@ -13,20 +22,34 @@ class AdminRequestsReceivedTab extends StatefulWidget {
 }
 
 class _AdminRequestsReceivedTabState extends State<AdminRequestsReceivedTab> {
-  final AdminRequestsService _service = AdminRequestsService();
-
+  final AdminRequestsService _service = locator<AdminRequestsService>();
+  late final AdminRequestActions _actions;
+  late Future<List<AdminRequestListItem>> _future;
   RequestStatusFilter filter = RequestStatusFilter.pending;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _actions = AdminRequestActions(
+      approvalService: locator<ApprovalService>(),
+      partialLoadService: locator<PartialLoadService>(),
+      shareService: locator<ShareService>(),
+    );
+
+    _future = _loadData();
+  }
 
   Future<List<AdminRequestListItem>> _loadData() {
     switch (filter) {
       case RequestStatusFilter.pending:
-        return _service.getRequests(status: 1);
+        return _service.getRequests(status: SolicitationStatus.pending);
 
       case RequestStatusFilter.approved:
-        return _service.getRequests(status: 2);
+        return _service.getRequests(status: SolicitationStatus.approved);
 
       case RequestStatusFilter.rejected:
-        return _service.getRequests(status: 3);
+        return _service.getRequests(status: SolicitationStatus.rejected);
 
       case RequestStatusFilter.all:
         return _service.getRequests();
@@ -44,7 +67,7 @@ class _AdminRequestsReceivedTabState extends State<AdminRequestsReceivedTab> {
         const SizedBox(height: 16),
 
         FutureBuilder<List<AdminRequestListItem>>(
-          future: _loadData(),
+          future: _future,
 
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
@@ -75,7 +98,72 @@ class _AdminRequestsReceivedTabState extends State<AdminRequestsReceivedTab> {
               itemBuilder: (context, index) {
                 final item = requests[index];
 
-                return _buildCard(item);
+                return AdminRequestCard(
+                  request: item,
+
+                  onShare: () {
+                    _actions.share(context, item.id);
+                  },
+
+                  onChat: () {
+                    _actions.chat(context, item.id);
+                  },
+
+                  onEdit: () {
+                    _actions.edit(context, item.id);
+                  },
+
+                  onPartialLoad: () async {
+                    final success = await _actions.partialLoad(
+                      context: context,
+                      solicitationId: item.id,
+                      managerId: 1, // substituir pelo utilizador autenticado
+                      requestedAmount: item.valor,
+                      loadedAmount: item.valorCarregado,
+                    );
+
+                    if (success) {
+                      setState(() {
+                        _future = _loadData();
+                      });
+                    }
+                  },
+
+                  onApprove: () async {
+                    final success = await _actions.approve(
+                      context: context,
+                      solicitationId: item.id,
+                      managerId: 1,
+                    );
+
+                    if (success) {
+                      setState(() {
+                        _future = _loadData();
+                      });
+                    }
+                  },
+
+                  onReject: () async {
+                    final success = await _actions.reject(
+                      context: context,
+                      solicitationId: item.id,
+                      managerId: 1, // depois será CurrentUser.id
+                    );
+
+                    if (success) {
+                      setState(() {
+                        _future = _loadData();
+                      });
+                    }
+                  },
+
+                  onDelete: () {
+                    _actions.delete(context, item.id);
+                  },
+                  onHistory: () {
+                    _actions.history(context: context, solicitationId: item.id);
+                  },
+                );
               },
             );
           },
@@ -121,6 +209,7 @@ class _AdminRequestsReceivedTabState extends State<AdminRequestsReceivedTab> {
       onTap: () {
         setState(() {
           filter = value;
+          _future = _loadData();
         });
       },
 
@@ -235,24 +324,19 @@ class _AdminRequestsReceivedTabState extends State<AdminRequestsReceivedTab> {
     );
   }
 
-  Widget _statusBadge(int status) {
+  Widget _statusBadge(String status) {
     String text;
     Color color;
 
-    switch (status) {
-      case 2:
-        text = 'Aprovada';
-        color = const Color(0xFF10B981);
-        break;
-
-      case 3:
-        text = 'Rejeitada';
-        color = const Color(0xFFEF4444);
-        break;
-
-      default:
-        text = 'Pendente';
-        color = const Color(0xFFF59E0B);
+    if (status == SolicitationStatus.approved.value) {
+      text = 'Aprovada';
+      color = const Color(0xFF10B981);
+    } else if (status == SolicitationStatus.rejected.value) {
+      text = 'Rejeitada';
+      color = const Color(0xFFEF4444);
+    } else {
+      text = 'Pendente';
+      color = const Color(0xFFF59E0B);
     }
 
     return Container(

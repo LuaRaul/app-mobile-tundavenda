@@ -1,3 +1,5 @@
+import 'package:meu_app/core/di/service_locator.dart';
+
 import '../db/app_database.dart';
 import 'package:drift/drift.dart';
 
@@ -47,7 +49,7 @@ class AdminReportsStatsData {
 }
 
 class AdminReportsService {
-  final AppDatabase _db = AppDatabase();
+  final AppDatabase _db = locator<AppDatabase>();
 
   Future<List<AdminVendorFilterItem>> getVendors() async {
     final users = await (_db.select(

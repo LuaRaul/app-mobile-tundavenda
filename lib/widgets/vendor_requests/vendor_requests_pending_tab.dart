@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:meu_app/core/enums/solicitation_status.dart';
 
 import '../../db/app_database.dart';
 import '../../services/vendor_requests_service.dart';
@@ -29,7 +30,7 @@ class _VendorRequestsPendingTabState extends State<VendorRequestsPendingTab> {
   void _loadData() {
     _future = _service.getVendorRequestsByStatus(
       vendorId: widget.vendorId,
-      status: 1,
+      status: SolicitationStatus.pending,
     );
   }
 

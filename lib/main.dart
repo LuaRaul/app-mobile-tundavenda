@@ -5,19 +5,21 @@ import 'screens/splash_screen.dart';
 
 import 'services/database_service.dart';
 import 'services/auth_service.dart';
+import 'core/di/service_locator.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Inicializa as datas em português
   await initializeDateFormatting('pt_PT', null);
 
-  // Inicializa a base de dados
+  // PRIMEIRO regista todas as dependências
+  await setupLocator();
+
+  // DEPOIS inicializa a base de dados
   await DatabaseService.instance.database;
 
   // Cria administrador padrão
   final auth = AuthService();
-
   await auth.createDefaultAdmin();
 
   runApp(const MeuApp());

@@ -6,6 +6,7 @@ import '../utils/app_colors.dart';
 import 'login_screen.dart';
 import 'main/main_screen.dart';
 import 'vendor_dashboard/vendor_main_screen.dart';
+import '../services/api_service.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

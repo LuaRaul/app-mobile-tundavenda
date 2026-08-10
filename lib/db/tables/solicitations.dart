@@ -14,28 +14,31 @@ class Solicitations extends Table {
 
   RealColumn get valor => real()();
 
+  RealColumn get loadedAmount => real().withDefault(const Constant(0))();
+
+  RealColumn get remainingAmount => real().withDefault(const Constant(0))();
+
   TextColumn get observacao => text().nullable()();
 
-  /// 1 = Pendente
-  /// 2 = Aprovado
-  /// 3 = Rejeitado
-  IntColumn get status => integer().withDefault(const Constant(1))();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
 
-  /// Comentário do gestor/admin
   TextColumn get notaAdmin => text().nullable()();
 
-  /// Admin que aprovou/rejeitou
-  IntColumn get adminId => integer().nullable()();
+  TextColumn get rejectionReason => text().nullable()();
 
-  /// Data de criação
+  IntColumn get approvedBy => integer().nullable().references(Users, #id)();
+
+  IntColumn get rejectedBy => integer().nullable().references(Users, #id)();
+
+  IntColumn get deletedBy => integer().nullable().references(Users, #id)();
+
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  /// Última atualização
   DateTimeColumn get updatedAt => dateTime().nullable()();
 
-  /// Quando foi aprovado
   DateTimeColumn get approvedAt => dateTime().nullable()();
 
-  /// Quando foi rejeitado
   DateTimeColumn get rejectedAt => dateTime().nullable()();
+
+  DateTimeColumn get deletedAt => dateTime().nullable()();
 }

@@ -1,9 +1,11 @@
 import 'package:drift/drift.dart';
+import 'package:meu_app/core/di/service_locator.dart';
+import 'package:meu_app/core/enums/solicitation_status.dart';
 
 import '../db/app_database.dart';
 
 class VendorRequestsService {
-  final AppDatabase _db = AppDatabase();
+  final AppDatabase _db = locator<AppDatabase>();
 
   Future<List<SolicitationType>> getAllowedTypes(int vendorId) async {
     final permissions = await (_db.select(
@@ -61,7 +63,7 @@ class VendorRequestsService {
             subtypeId: subtypeId,
             valor: amount,
             observacao: Value(observation),
-            status: const Value(1),
+            status: Value(SolicitationStatus.pending.value),
             createdAt: Value(DateTime.now()),
             updatedAt: Value(DateTime.now()),
           ),
@@ -77,11 +79,12 @@ class VendorRequestsService {
 
   Future<List<Solicitation>> getVendorRequestsByStatus({
     required int vendorId,
-    required int status,
+    required SolicitationStatus status,
   }) {
     return (_db.select(_db.solicitations)
           ..where(
-            (s) => s.vendedorId.equals(vendorId) & s.status.equals(status),
+            (s) =>
+                s.vendedorId.equals(vendorId) & s.status.equals(status.value),
           )
           ..orderBy([(s) => OrderingTerm.desc(s.createdAt)]))
         .get();
@@ -98,7 +101,7 @@ class VendorRequestsService {
       _db.solicitations,
     )..where((s) => s.id.equals(requestId))).write(
       SolicitationsCompanion(
-        status: const Value(3),
+        status: Value(SolicitationStatus.cancelled.value),
         updatedAt: Value(DateTime.now()),
       ),
     );
@@ -110,7 +113,9 @@ class VendorRequestsService {
               ..addColumns([_db.solicitations.id.count()])
               ..where(
                 _db.solicitations.vendedorId.equals(vendorId) &
-                    _db.solicitations.status.equals(1),
+                    _db.solicitations.status.equals(
+                      SolicitationStatus.pending.value,
+                    ),
               ))
             .getSingle();
 
@@ -123,7 +128,9 @@ class VendorRequestsService {
               ..addColumns([_db.solicitations.id.count()])
               ..where(
                 _db.solicitations.vendedorId.equals(vendorId) &
-                    _db.solicitations.status.equals(2),
+                    _db.solicitations.status.equals(
+                      SolicitationStatus.approved.value,
+                    ),
               ))
             .getSingle();
 
@@ -136,7 +143,9 @@ class VendorRequestsService {
               ..addColumns([_db.solicitations.id.count()])
               ..where(
                 _db.solicitations.vendedorId.equals(vendorId) &
-                    _db.solicitations.status.equals(3),
+                    _db.solicitations.status.equals(
+                      SolicitationStatus.rejected.value,
+                    ),
               ))
             .getSingle();
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:meu_app/core/di/service_locator.dart';
 
 import '../../db/app_database.dart';
 import '../../services/admin_requests_service.dart';
@@ -13,8 +14,7 @@ class AdminRequestsPermissionsTab extends StatefulWidget {
 
 class _AdminRequestsPermissionsTabState
     extends State<AdminRequestsPermissionsTab> {
-  final AdminRequestsService _service = AdminRequestsService();
-
+  final AdminRequestsService _service = locator<AdminRequestsService>();
   late Future<List<User>> _vendorsFuture;
 
   User? selectedVendor;

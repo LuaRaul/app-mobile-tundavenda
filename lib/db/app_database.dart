@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_sqflite/drift_sqflite.dart';
 import 'package:meu_app/db/tables/product_vendors.dart';
 import 'package:meu_app/db/tables/solicitation_permissions.dart';
+import 'package:meu_app/db/tables/solicitation_responses.dart';
 import 'package:meu_app/db/tables/solicitation_subtypes.dart';
 import 'package:meu_app/db/tables/solicitation_types.dart';
 import 'package:meu_app/db/tables/solicitations.dart';
@@ -17,6 +18,10 @@ import 'tables/report_attachments.dart';
 import 'tables/report_remainders.dart';
 import 'tables/report_status_history.dart';
 import 'tables/products.dart';
+import 'tables/solicitation_messages.dart';
+import 'tables/solicitation_loads.dart';
+import 'tables/solicitation_audits.dart';
+import 'tables/solicitation_shares.dart';
 part 'app_database.g.dart';
 
 class Users extends Table {
@@ -108,13 +113,18 @@ class ReportItems extends Table {
     SolicitationSubtypes,
     SolicitationPermissions,
     Solicitations,
+    SolicitationMessages,
+    SolicitationLoads,
+    SolicitationAudits,
+    SolicitationShares,
+    SolicitationResponses,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration {

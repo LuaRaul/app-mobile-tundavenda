@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:meu_app/core/di/service_locator.dart';
 import 'package:meu_app/screens/main/main_screen.dart';
 
 import '../../db/app_database.dart';
@@ -9,6 +10,7 @@ import '../../widgets/admin_requests/admin_request_details_header.dart';
 import '../../widgets/navigation/app_bottom_navigation.dart';
 
 import '../main/main_screen.dart';
+import '../../features/requests/screens/admin_request_history_screen.dart';
 
 class AdminRequestDetailsScreen extends StatefulWidget {
   final int requestId;
@@ -21,8 +23,7 @@ class AdminRequestDetailsScreen extends StatefulWidget {
 }
 
 class _AdminRequestDetailsScreenState extends State<AdminRequestDetailsScreen> {
-  final AdminRequestsService _service = AdminRequestsService();
-
+  final AdminRequestsService _service = locator<AdminRequestsService>();
   final TextEditingController adminNoteController = TextEditingController();
 
   bool loading = true;
@@ -100,6 +101,21 @@ class _AdminRequestDetailsScreenState extends State<AdminRequestDetailsScreen> {
     if (!mounted) return;
 
     Navigator.pop(context, true);
+  }
+
+  Future<void> _openHistory() async {
+    if (request == null) return;
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AdminRequestHistoryScreen(solicitationId: request!.id),
+      ),
+    );
+
+    if (!mounted) return;
+
+    await loadData();
   }
 
   @override
@@ -304,6 +320,14 @@ class _AdminRequestDetailsScreenState extends State<AdminRequestDetailsScreen> {
             icon: const Icon(Icons.close),
 
             label: const Text('Rejeitar'),
+          ),
+        ),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: _openHistory,
+            icon: const Icon(Icons.history),
+            label: const Text('Histórico'),
           ),
         ),
 

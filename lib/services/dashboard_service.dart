@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:meu_app/core/di/service_locator.dart';
 import 'package:meu_app/widgets/dashboard/dashboard_recent_reports.dart';
 
 import '../db/app_database.dart';
@@ -47,7 +48,7 @@ class DashboardRecentReportItem {
 }
 
 class DashboardService {
-  final AppDatabase _db = AppDatabase();
+  final AppDatabase _db = locator<AppDatabase>();
 
   Future<DashboardMetrics> getMetrics() async {
     final today = DateTime.now().toIso8601String().substring(0, 10);

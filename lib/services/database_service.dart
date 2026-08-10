@@ -1,3 +1,5 @@
+import 'package:meu_app/core/di/service_locator.dart';
+
 import '../db/app_database.dart';
 
 class DatabaseService {
@@ -5,7 +7,7 @@ class DatabaseService {
 
   DatabaseService._();
 
-  final AppDatabase _database = AppDatabase();
+  final AppDatabase _database = locator<AppDatabase>();
 
   Future<AppDatabase> get database async => _database;
 

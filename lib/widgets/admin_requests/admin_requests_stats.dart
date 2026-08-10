@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:meu_app/core/di/service_locator.dart';
 
 import '../../services/admin_requests_service.dart';
 
@@ -10,8 +11,7 @@ class AdminRequestsStats extends StatefulWidget {
 }
 
 class _AdminRequestsStatsState extends State<AdminRequestsStats> {
-  final AdminRequestsService _service = AdminRequestsService();
-
+  final AdminRequestsService _service = locator<AdminRequestsService>();
   late Future<AdminRequestStats> _future;
 
   @override

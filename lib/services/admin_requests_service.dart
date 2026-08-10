@@ -1,3 +1,5 @@
+import 'package:meu_app/core/enums/solicitation_status.dart';
+
 import '../db/app_database.dart';
 import 'package:drift/drift.dart';
 
@@ -17,33 +19,32 @@ class AdminRequestStats {
 
 class AdminRequestListItem {
   final int id;
-
   final String vendedorNome;
-
   final String tipo;
-
   final String subtipo;
+  final String status;
 
   final double valor;
 
-  final int status;
+  final double valorCarregado;
 
   final DateTime createdAt;
 
-  AdminRequestListItem({
+  const AdminRequestListItem({
     required this.id,
     required this.vendedorNome,
     required this.tipo,
     required this.subtipo,
-    required this.valor,
     required this.status,
+    required this.valor,
+    required this.valorCarregado,
     required this.createdAt,
   });
 }
 
 class AdminRequestsService {
-  final AppDatabase _db = AppDatabase();
-
+  final AppDatabase _db;
+  AdminRequestsService(this._db);
   // ===========================
   // DASHBOARD
   // ===========================
@@ -53,15 +54,15 @@ class AdminRequestsService {
 
     final pendentes = await (_db.select(
       _db.solicitations,
-    )..where((t) => t.status.equals(1))).get();
+    )..where((t) => t.status.equals(SolicitationStatus.pending.value))).get();
 
     final aprovadas = await (_db.select(
       _db.solicitations,
-    )..where((t) => t.status.equals(2))).get();
+    )..where((t) => t.status.equals(SolicitationStatus.approved.value))).get();
 
     final rejeitadas = await (_db.select(
       _db.solicitations,
-    )..where((t) => t.status.equals(3))).get();
+    )..where((t) => t.status.equals(SolicitationStatus.rejected.value))).get();
 
     final hoje =
         await (_db.select(_db.solicitations)..where(
@@ -85,14 +86,14 @@ class AdminRequestsService {
   // ===========================
 
   Future<List<AdminRequestListItem>> getRequests({
-    int? status,
+    SolicitationStatus? status,
     int? vendedorId,
     int? typeId,
   }) async {
     final query = _db.select(_db.solicitations);
 
     if (status != null) {
-      query.where((t) => t.status.equals(status));
+      query.where((t) => t.status.equals(status.value));
     }
 
     if (vendedorId != null) {
@@ -133,6 +134,7 @@ class AdminRequestsService {
           valor: item.valor,
 
           status: item.status,
+          valorCarregado: 0,
 
           createdAt: item.createdAt,
         ),
@@ -157,10 +159,7 @@ class AdminRequestsService {
       _db.solicitations,
     )..where((t) => t.id.equals(requestId))).write(
       SolicitationsCompanion(
-        status: const Value(2),
-
-        adminId: Value(adminId),
-
+        status: Value(SolicitationStatus.approved.value),
         notaAdmin: Value(notaAdmin),
 
         approvedAt: Value(DateTime.now()),
@@ -185,10 +184,7 @@ class AdminRequestsService {
       _db.solicitations,
     )..where((t) => t.id.equals(requestId))).write(
       SolicitationsCompanion(
-        status: const Value(3),
-
-        adminId: Value(adminId),
-
+        status: Value(SolicitationStatus.rejected.value),
         notaAdmin: Value(notaAdmin),
 
         rejectedAt: Value(DateTime.now()),

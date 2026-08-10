@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:meu_app/core/enums/solicitation_status.dart';
 
 import '../../db/app_database.dart';
 import '../../services/vendor_requests_service.dart';
@@ -329,16 +330,13 @@ class _VendorRequestDetailsScreenState
     );
   }
 
-  String _statusText(int status) {
-    switch (status) {
-      case 2:
-        return 'Aprovada';
-
-      case 3:
-        return 'Rejeitada';
-
-      default:
-        return 'Pendente';
+  String _statusText(String status) {
+    if (status == SolicitationStatus.approved.value) {
+      return 'Aprovada';
+    } else if (status == SolicitationStatus.rejected.value) {
+      return 'Rejeitada';
+    } else {
+      return 'Pendente';
     }
   }
 

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class AdminRequestDetailsHeader extends StatelessWidget {
   final int requestId;
 
-  final int status;
+  final String status;
 
   final String vendedorNome;
 

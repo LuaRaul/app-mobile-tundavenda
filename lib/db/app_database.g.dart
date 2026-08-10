@@ -6104,6 +6104,30 @@ class $SolicitationsTable extends Solicitations
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _loadedAmountMeta = const VerificationMeta(
+    'loadedAmount',
+  );
+  @override
+  late final GeneratedColumn<double> loadedAmount = GeneratedColumn<double>(
+    'loaded_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _remainingAmountMeta = const VerificationMeta(
+    'remainingAmount',
+  );
+  @override
+  late final GeneratedColumn<double> remainingAmount = GeneratedColumn<double>(
+    'remaining_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _observacaoMeta = const VerificationMeta(
     'observacao',
   );
@@ -6117,13 +6141,13 @@ class $SolicitationsTable extends Solicitations
   );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
-  late final GeneratedColumn<int> status = GeneratedColumn<int>(
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
     'status',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant(1),
+    defaultValue: const Constant('pending'),
   );
   static const VerificationMeta _notaAdminMeta = const VerificationMeta(
     'notaAdmin',
@@ -6136,16 +6160,58 @@ class $SolicitationsTable extends Solicitations
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _adminIdMeta = const VerificationMeta(
-    'adminId',
+  static const VerificationMeta _rejectionReasonMeta = const VerificationMeta(
+    'rejectionReason',
   );
   @override
-  late final GeneratedColumn<int> adminId = GeneratedColumn<int>(
-    'admin_id',
+  late final GeneratedColumn<String> rejectionReason = GeneratedColumn<String>(
+    'rejection_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _approvedByMeta = const VerificationMeta(
+    'approvedBy',
+  );
+  @override
+  late final GeneratedColumn<int> approvedBy = GeneratedColumn<int>(
+    'approved_by',
     aliasedName,
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _rejectedByMeta = const VerificationMeta(
+    'rejectedBy',
+  );
+  @override
+  late final GeneratedColumn<int> rejectedBy = GeneratedColumn<int>(
+    'rejected_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _deletedByMeta = const VerificationMeta(
+    'deletedBy',
+  );
+  @override
+  late final GeneratedColumn<int> deletedBy = GeneratedColumn<int>(
+    'deleted_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -6192,6 +6258,17 @@ class $SolicitationsTable extends Solicitations
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6199,14 +6276,20 @@ class $SolicitationsTable extends Solicitations
     typeId,
     subtypeId,
     valor,
+    loadedAmount,
+    remainingAmount,
     observacao,
     status,
     notaAdmin,
-    adminId,
+    rejectionReason,
+    approvedBy,
+    rejectedBy,
+    deletedBy,
     createdAt,
     updatedAt,
     approvedAt,
     rejectedAt,
+    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6255,6 +6338,24 @@ class $SolicitationsTable extends Solicitations
     } else if (isInserting) {
       context.missing(_valorMeta);
     }
+    if (data.containsKey('loaded_amount')) {
+      context.handle(
+        _loadedAmountMeta,
+        loadedAmount.isAcceptableOrUnknown(
+          data['loaded_amount']!,
+          _loadedAmountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('remaining_amount')) {
+      context.handle(
+        _remainingAmountMeta,
+        remainingAmount.isAcceptableOrUnknown(
+          data['remaining_amount']!,
+          _remainingAmountMeta,
+        ),
+      );
+    }
     if (data.containsKey('observacao')) {
       context.handle(
         _observacaoMeta,
@@ -6273,10 +6374,31 @@ class $SolicitationsTable extends Solicitations
         notaAdmin.isAcceptableOrUnknown(data['nota_admin']!, _notaAdminMeta),
       );
     }
-    if (data.containsKey('admin_id')) {
+    if (data.containsKey('rejection_reason')) {
       context.handle(
-        _adminIdMeta,
-        adminId.isAcceptableOrUnknown(data['admin_id']!, _adminIdMeta),
+        _rejectionReasonMeta,
+        rejectionReason.isAcceptableOrUnknown(
+          data['rejection_reason']!,
+          _rejectionReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('approved_by')) {
+      context.handle(
+        _approvedByMeta,
+        approvedBy.isAcceptableOrUnknown(data['approved_by']!, _approvedByMeta),
+      );
+    }
+    if (data.containsKey('rejected_by')) {
+      context.handle(
+        _rejectedByMeta,
+        rejectedBy.isAcceptableOrUnknown(data['rejected_by']!, _rejectedByMeta),
+      );
+    }
+    if (data.containsKey('deleted_by')) {
+      context.handle(
+        _deletedByMeta,
+        deletedBy.isAcceptableOrUnknown(data['deleted_by']!, _deletedByMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -6301,6 +6423,12 @@ class $SolicitationsTable extends Solicitations
       context.handle(
         _rejectedAtMeta,
         rejectedAt.isAcceptableOrUnknown(data['rejected_at']!, _rejectedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
       );
     }
     return context;
@@ -6332,21 +6460,41 @@ class $SolicitationsTable extends Solicitations
         DriftSqlType.double,
         data['${effectivePrefix}valor'],
       )!,
+      loadedAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}loaded_amount'],
+      )!,
+      remainingAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}remaining_amount'],
+      )!,
       observacao: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}observacao'],
       ),
       status: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
       notaAdmin: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}nota_admin'],
       ),
-      adminId: attachedDatabase.typeMapping.read(
+      rejectionReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rejection_reason'],
+      ),
+      approvedBy: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}admin_id'],
+        data['${effectivePrefix}approved_by'],
+      ),
+      rejectedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rejected_by'],
+      ),
+      deletedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_by'],
       ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -6364,6 +6512,10 @@ class $SolicitationsTable extends Solicitations
         DriftSqlType.dateTime,
         data['${effectivePrefix}rejected_at'],
       ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
     );
   }
 
@@ -6379,44 +6531,40 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
   final int typeId;
   final int subtypeId;
   final double valor;
+  final double loadedAmount;
+  final double remainingAmount;
   final String? observacao;
-
-  /// 1 = Pendente
-  /// 2 = Aprovado
-  /// 3 = Rejeitado
-  final int status;
-
-  /// Comentário do gestor/admin
+  final String status;
   final String? notaAdmin;
-
-  /// Admin que aprovou/rejeitou
-  final int? adminId;
-
-  /// Data de criação
+  final String? rejectionReason;
+  final int? approvedBy;
+  final int? rejectedBy;
+  final int? deletedBy;
   final DateTime createdAt;
-
-  /// Última atualização
   final DateTime? updatedAt;
-
-  /// Quando foi aprovado
   final DateTime? approvedAt;
-
-  /// Quando foi rejeitado
   final DateTime? rejectedAt;
+  final DateTime? deletedAt;
   const Solicitation({
     required this.id,
     required this.vendedorId,
     required this.typeId,
     required this.subtypeId,
     required this.valor,
+    required this.loadedAmount,
+    required this.remainingAmount,
     this.observacao,
     required this.status,
     this.notaAdmin,
-    this.adminId,
+    this.rejectionReason,
+    this.approvedBy,
+    this.rejectedBy,
+    this.deletedBy,
     required this.createdAt,
     this.updatedAt,
     this.approvedAt,
     this.rejectedAt,
+    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6426,15 +6574,26 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
     map['type_id'] = Variable<int>(typeId);
     map['subtype_id'] = Variable<int>(subtypeId);
     map['valor'] = Variable<double>(valor);
+    map['loaded_amount'] = Variable<double>(loadedAmount);
+    map['remaining_amount'] = Variable<double>(remainingAmount);
     if (!nullToAbsent || observacao != null) {
       map['observacao'] = Variable<String>(observacao);
     }
-    map['status'] = Variable<int>(status);
+    map['status'] = Variable<String>(status);
     if (!nullToAbsent || notaAdmin != null) {
       map['nota_admin'] = Variable<String>(notaAdmin);
     }
-    if (!nullToAbsent || adminId != null) {
-      map['admin_id'] = Variable<int>(adminId);
+    if (!nullToAbsent || rejectionReason != null) {
+      map['rejection_reason'] = Variable<String>(rejectionReason);
+    }
+    if (!nullToAbsent || approvedBy != null) {
+      map['approved_by'] = Variable<int>(approvedBy);
+    }
+    if (!nullToAbsent || rejectedBy != null) {
+      map['rejected_by'] = Variable<int>(rejectedBy);
+    }
+    if (!nullToAbsent || deletedBy != null) {
+      map['deleted_by'] = Variable<int>(deletedBy);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     if (!nullToAbsent || updatedAt != null) {
@@ -6446,6 +6605,9 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
     if (!nullToAbsent || rejectedAt != null) {
       map['rejected_at'] = Variable<DateTime>(rejectedAt);
     }
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
     return map;
   }
 
@@ -6456,6 +6618,8 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
       typeId: Value(typeId),
       subtypeId: Value(subtypeId),
       valor: Value(valor),
+      loadedAmount: Value(loadedAmount),
+      remainingAmount: Value(remainingAmount),
       observacao: observacao == null && nullToAbsent
           ? const Value.absent()
           : Value(observacao),
@@ -6463,9 +6627,18 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
       notaAdmin: notaAdmin == null && nullToAbsent
           ? const Value.absent()
           : Value(notaAdmin),
-      adminId: adminId == null && nullToAbsent
+      rejectionReason: rejectionReason == null && nullToAbsent
           ? const Value.absent()
-          : Value(adminId),
+          : Value(rejectionReason),
+      approvedBy: approvedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(approvedBy),
+      rejectedBy: rejectedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectedBy),
+      deletedBy: deletedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedBy),
       createdAt: Value(createdAt),
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
@@ -6476,6 +6649,9 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
       rejectedAt: rejectedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(rejectedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
     );
   }
 
@@ -6490,14 +6666,20 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
       typeId: serializer.fromJson<int>(json['typeId']),
       subtypeId: serializer.fromJson<int>(json['subtypeId']),
       valor: serializer.fromJson<double>(json['valor']),
+      loadedAmount: serializer.fromJson<double>(json['loadedAmount']),
+      remainingAmount: serializer.fromJson<double>(json['remainingAmount']),
       observacao: serializer.fromJson<String?>(json['observacao']),
-      status: serializer.fromJson<int>(json['status']),
+      status: serializer.fromJson<String>(json['status']),
       notaAdmin: serializer.fromJson<String?>(json['notaAdmin']),
-      adminId: serializer.fromJson<int?>(json['adminId']),
+      rejectionReason: serializer.fromJson<String?>(json['rejectionReason']),
+      approvedBy: serializer.fromJson<int?>(json['approvedBy']),
+      rejectedBy: serializer.fromJson<int?>(json['rejectedBy']),
+      deletedBy: serializer.fromJson<int?>(json['deletedBy']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
       approvedAt: serializer.fromJson<DateTime?>(json['approvedAt']),
       rejectedAt: serializer.fromJson<DateTime?>(json['rejectedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
     );
   }
   @override
@@ -6509,14 +6691,20 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
       'typeId': serializer.toJson<int>(typeId),
       'subtypeId': serializer.toJson<int>(subtypeId),
       'valor': serializer.toJson<double>(valor),
+      'loadedAmount': serializer.toJson<double>(loadedAmount),
+      'remainingAmount': serializer.toJson<double>(remainingAmount),
       'observacao': serializer.toJson<String?>(observacao),
-      'status': serializer.toJson<int>(status),
+      'status': serializer.toJson<String>(status),
       'notaAdmin': serializer.toJson<String?>(notaAdmin),
-      'adminId': serializer.toJson<int?>(adminId),
+      'rejectionReason': serializer.toJson<String?>(rejectionReason),
+      'approvedBy': serializer.toJson<int?>(approvedBy),
+      'rejectedBy': serializer.toJson<int?>(rejectedBy),
+      'deletedBy': serializer.toJson<int?>(deletedBy),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
       'approvedAt': serializer.toJson<DateTime?>(approvedAt),
       'rejectedAt': serializer.toJson<DateTime?>(rejectedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
     };
   }
 
@@ -6526,28 +6714,42 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
     int? typeId,
     int? subtypeId,
     double? valor,
+    double? loadedAmount,
+    double? remainingAmount,
     Value<String?> observacao = const Value.absent(),
-    int? status,
+    String? status,
     Value<String?> notaAdmin = const Value.absent(),
-    Value<int?> adminId = const Value.absent(),
+    Value<String?> rejectionReason = const Value.absent(),
+    Value<int?> approvedBy = const Value.absent(),
+    Value<int?> rejectedBy = const Value.absent(),
+    Value<int?> deletedBy = const Value.absent(),
     DateTime? createdAt,
     Value<DateTime?> updatedAt = const Value.absent(),
     Value<DateTime?> approvedAt = const Value.absent(),
     Value<DateTime?> rejectedAt = const Value.absent(),
+    Value<DateTime?> deletedAt = const Value.absent(),
   }) => Solicitation(
     id: id ?? this.id,
     vendedorId: vendedorId ?? this.vendedorId,
     typeId: typeId ?? this.typeId,
     subtypeId: subtypeId ?? this.subtypeId,
     valor: valor ?? this.valor,
+    loadedAmount: loadedAmount ?? this.loadedAmount,
+    remainingAmount: remainingAmount ?? this.remainingAmount,
     observacao: observacao.present ? observacao.value : this.observacao,
     status: status ?? this.status,
     notaAdmin: notaAdmin.present ? notaAdmin.value : this.notaAdmin,
-    adminId: adminId.present ? adminId.value : this.adminId,
+    rejectionReason: rejectionReason.present
+        ? rejectionReason.value
+        : this.rejectionReason,
+    approvedBy: approvedBy.present ? approvedBy.value : this.approvedBy,
+    rejectedBy: rejectedBy.present ? rejectedBy.value : this.rejectedBy,
+    deletedBy: deletedBy.present ? deletedBy.value : this.deletedBy,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
     approvedAt: approvedAt.present ? approvedAt.value : this.approvedAt,
     rejectedAt: rejectedAt.present ? rejectedAt.value : this.rejectedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   Solicitation copyWithCompanion(SolicitationsCompanion data) {
     return Solicitation(
@@ -6558,12 +6760,27 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
       typeId: data.typeId.present ? data.typeId.value : this.typeId,
       subtypeId: data.subtypeId.present ? data.subtypeId.value : this.subtypeId,
       valor: data.valor.present ? data.valor.value : this.valor,
+      loadedAmount: data.loadedAmount.present
+          ? data.loadedAmount.value
+          : this.loadedAmount,
+      remainingAmount: data.remainingAmount.present
+          ? data.remainingAmount.value
+          : this.remainingAmount,
       observacao: data.observacao.present
           ? data.observacao.value
           : this.observacao,
       status: data.status.present ? data.status.value : this.status,
       notaAdmin: data.notaAdmin.present ? data.notaAdmin.value : this.notaAdmin,
-      adminId: data.adminId.present ? data.adminId.value : this.adminId,
+      rejectionReason: data.rejectionReason.present
+          ? data.rejectionReason.value
+          : this.rejectionReason,
+      approvedBy: data.approvedBy.present
+          ? data.approvedBy.value
+          : this.approvedBy,
+      rejectedBy: data.rejectedBy.present
+          ? data.rejectedBy.value
+          : this.rejectedBy,
+      deletedBy: data.deletedBy.present ? data.deletedBy.value : this.deletedBy,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       approvedAt: data.approvedAt.present
@@ -6572,6 +6789,7 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
       rejectedAt: data.rejectedAt.present
           ? data.rejectedAt.value
           : this.rejectedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
@@ -6583,14 +6801,20 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
           ..write('typeId: $typeId, ')
           ..write('subtypeId: $subtypeId, ')
           ..write('valor: $valor, ')
+          ..write('loadedAmount: $loadedAmount, ')
+          ..write('remainingAmount: $remainingAmount, ')
           ..write('observacao: $observacao, ')
           ..write('status: $status, ')
           ..write('notaAdmin: $notaAdmin, ')
-          ..write('adminId: $adminId, ')
+          ..write('rejectionReason: $rejectionReason, ')
+          ..write('approvedBy: $approvedBy, ')
+          ..write('rejectedBy: $rejectedBy, ')
+          ..write('deletedBy: $deletedBy, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('approvedAt: $approvedAt, ')
-          ..write('rejectedAt: $rejectedAt')
+          ..write('rejectedAt: $rejectedAt, ')
+          ..write('deletedAt: $deletedAt')
           ..write(')'))
         .toString();
   }
@@ -6602,14 +6826,20 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
     typeId,
     subtypeId,
     valor,
+    loadedAmount,
+    remainingAmount,
     observacao,
     status,
     notaAdmin,
-    adminId,
+    rejectionReason,
+    approvedBy,
+    rejectedBy,
+    deletedBy,
     createdAt,
     updatedAt,
     approvedAt,
     rejectedAt,
+    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -6620,14 +6850,20 @@ class Solicitation extends DataClass implements Insertable<Solicitation> {
           other.typeId == this.typeId &&
           other.subtypeId == this.subtypeId &&
           other.valor == this.valor &&
+          other.loadedAmount == this.loadedAmount &&
+          other.remainingAmount == this.remainingAmount &&
           other.observacao == this.observacao &&
           other.status == this.status &&
           other.notaAdmin == this.notaAdmin &&
-          other.adminId == this.adminId &&
+          other.rejectionReason == this.rejectionReason &&
+          other.approvedBy == this.approvedBy &&
+          other.rejectedBy == this.rejectedBy &&
+          other.deletedBy == this.deletedBy &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.approvedAt == this.approvedAt &&
-          other.rejectedAt == this.rejectedAt);
+          other.rejectedAt == this.rejectedAt &&
+          other.deletedAt == this.deletedAt);
 }
 
 class SolicitationsCompanion extends UpdateCompanion<Solicitation> {
@@ -6636,28 +6872,40 @@ class SolicitationsCompanion extends UpdateCompanion<Solicitation> {
   final Value<int> typeId;
   final Value<int> subtypeId;
   final Value<double> valor;
+  final Value<double> loadedAmount;
+  final Value<double> remainingAmount;
   final Value<String?> observacao;
-  final Value<int> status;
+  final Value<String> status;
   final Value<String?> notaAdmin;
-  final Value<int?> adminId;
+  final Value<String?> rejectionReason;
+  final Value<int?> approvedBy;
+  final Value<int?> rejectedBy;
+  final Value<int?> deletedBy;
   final Value<DateTime> createdAt;
   final Value<DateTime?> updatedAt;
   final Value<DateTime?> approvedAt;
   final Value<DateTime?> rejectedAt;
+  final Value<DateTime?> deletedAt;
   const SolicitationsCompanion({
     this.id = const Value.absent(),
     this.vendedorId = const Value.absent(),
     this.typeId = const Value.absent(),
     this.subtypeId = const Value.absent(),
     this.valor = const Value.absent(),
+    this.loadedAmount = const Value.absent(),
+    this.remainingAmount = const Value.absent(),
     this.observacao = const Value.absent(),
     this.status = const Value.absent(),
     this.notaAdmin = const Value.absent(),
-    this.adminId = const Value.absent(),
+    this.rejectionReason = const Value.absent(),
+    this.approvedBy = const Value.absent(),
+    this.rejectedBy = const Value.absent(),
+    this.deletedBy = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.approvedAt = const Value.absent(),
     this.rejectedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
   });
   SolicitationsCompanion.insert({
     this.id = const Value.absent(),
@@ -6665,14 +6913,20 @@ class SolicitationsCompanion extends UpdateCompanion<Solicitation> {
     required int typeId,
     required int subtypeId,
     required double valor,
+    this.loadedAmount = const Value.absent(),
+    this.remainingAmount = const Value.absent(),
     this.observacao = const Value.absent(),
     this.status = const Value.absent(),
     this.notaAdmin = const Value.absent(),
-    this.adminId = const Value.absent(),
+    this.rejectionReason = const Value.absent(),
+    this.approvedBy = const Value.absent(),
+    this.rejectedBy = const Value.absent(),
+    this.deletedBy = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.approvedAt = const Value.absent(),
     this.rejectedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
   }) : vendedorId = Value(vendedorId),
        typeId = Value(typeId),
        subtypeId = Value(subtypeId),
@@ -6683,14 +6937,20 @@ class SolicitationsCompanion extends UpdateCompanion<Solicitation> {
     Expression<int>? typeId,
     Expression<int>? subtypeId,
     Expression<double>? valor,
+    Expression<double>? loadedAmount,
+    Expression<double>? remainingAmount,
     Expression<String>? observacao,
-    Expression<int>? status,
+    Expression<String>? status,
     Expression<String>? notaAdmin,
-    Expression<int>? adminId,
+    Expression<String>? rejectionReason,
+    Expression<int>? approvedBy,
+    Expression<int>? rejectedBy,
+    Expression<int>? deletedBy,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? approvedAt,
     Expression<DateTime>? rejectedAt,
+    Expression<DateTime>? deletedAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -6698,14 +6958,20 @@ class SolicitationsCompanion extends UpdateCompanion<Solicitation> {
       if (typeId != null) 'type_id': typeId,
       if (subtypeId != null) 'subtype_id': subtypeId,
       if (valor != null) 'valor': valor,
+      if (loadedAmount != null) 'loaded_amount': loadedAmount,
+      if (remainingAmount != null) 'remaining_amount': remainingAmount,
       if (observacao != null) 'observacao': observacao,
       if (status != null) 'status': status,
       if (notaAdmin != null) 'nota_admin': notaAdmin,
-      if (adminId != null) 'admin_id': adminId,
+      if (rejectionReason != null) 'rejection_reason': rejectionReason,
+      if (approvedBy != null) 'approved_by': approvedBy,
+      if (rejectedBy != null) 'rejected_by': rejectedBy,
+      if (deletedBy != null) 'deleted_by': deletedBy,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (approvedAt != null) 'approved_at': approvedAt,
       if (rejectedAt != null) 'rejected_at': rejectedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
     });
   }
 
@@ -6715,14 +6981,20 @@ class SolicitationsCompanion extends UpdateCompanion<Solicitation> {
     Value<int>? typeId,
     Value<int>? subtypeId,
     Value<double>? valor,
+    Value<double>? loadedAmount,
+    Value<double>? remainingAmount,
     Value<String?>? observacao,
-    Value<int>? status,
+    Value<String>? status,
     Value<String?>? notaAdmin,
-    Value<int?>? adminId,
+    Value<String?>? rejectionReason,
+    Value<int?>? approvedBy,
+    Value<int?>? rejectedBy,
+    Value<int?>? deletedBy,
     Value<DateTime>? createdAt,
     Value<DateTime?>? updatedAt,
     Value<DateTime?>? approvedAt,
     Value<DateTime?>? rejectedAt,
+    Value<DateTime?>? deletedAt,
   }) {
     return SolicitationsCompanion(
       id: id ?? this.id,
@@ -6730,14 +7002,20 @@ class SolicitationsCompanion extends UpdateCompanion<Solicitation> {
       typeId: typeId ?? this.typeId,
       subtypeId: subtypeId ?? this.subtypeId,
       valor: valor ?? this.valor,
+      loadedAmount: loadedAmount ?? this.loadedAmount,
+      remainingAmount: remainingAmount ?? this.remainingAmount,
       observacao: observacao ?? this.observacao,
       status: status ?? this.status,
       notaAdmin: notaAdmin ?? this.notaAdmin,
-      adminId: adminId ?? this.adminId,
+      rejectionReason: rejectionReason ?? this.rejectionReason,
+      approvedBy: approvedBy ?? this.approvedBy,
+      rejectedBy: rejectedBy ?? this.rejectedBy,
+      deletedBy: deletedBy ?? this.deletedBy,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       approvedAt: approvedAt ?? this.approvedAt,
       rejectedAt: rejectedAt ?? this.rejectedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
     );
   }
 
@@ -6759,17 +7037,32 @@ class SolicitationsCompanion extends UpdateCompanion<Solicitation> {
     if (valor.present) {
       map['valor'] = Variable<double>(valor.value);
     }
+    if (loadedAmount.present) {
+      map['loaded_amount'] = Variable<double>(loadedAmount.value);
+    }
+    if (remainingAmount.present) {
+      map['remaining_amount'] = Variable<double>(remainingAmount.value);
+    }
     if (observacao.present) {
       map['observacao'] = Variable<String>(observacao.value);
     }
     if (status.present) {
-      map['status'] = Variable<int>(status.value);
+      map['status'] = Variable<String>(status.value);
     }
     if (notaAdmin.present) {
       map['nota_admin'] = Variable<String>(notaAdmin.value);
     }
-    if (adminId.present) {
-      map['admin_id'] = Variable<int>(adminId.value);
+    if (rejectionReason.present) {
+      map['rejection_reason'] = Variable<String>(rejectionReason.value);
+    }
+    if (approvedBy.present) {
+      map['approved_by'] = Variable<int>(approvedBy.value);
+    }
+    if (rejectedBy.present) {
+      map['rejected_by'] = Variable<int>(rejectedBy.value);
+    }
+    if (deletedBy.present) {
+      map['deleted_by'] = Variable<int>(deletedBy.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -6783,6 +7076,9 @@ class SolicitationsCompanion extends UpdateCompanion<Solicitation> {
     if (rejectedAt.present) {
       map['rejected_at'] = Variable<DateTime>(rejectedAt.value);
     }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
     return map;
   }
 
@@ -6794,14 +7090,2728 @@ class SolicitationsCompanion extends UpdateCompanion<Solicitation> {
           ..write('typeId: $typeId, ')
           ..write('subtypeId: $subtypeId, ')
           ..write('valor: $valor, ')
+          ..write('loadedAmount: $loadedAmount, ')
+          ..write('remainingAmount: $remainingAmount, ')
           ..write('observacao: $observacao, ')
           ..write('status: $status, ')
           ..write('notaAdmin: $notaAdmin, ')
-          ..write('adminId: $adminId, ')
+          ..write('rejectionReason: $rejectionReason, ')
+          ..write('approvedBy: $approvedBy, ')
+          ..write('rejectedBy: $rejectedBy, ')
+          ..write('deletedBy: $deletedBy, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('approvedAt: $approvedAt, ')
-          ..write('rejectedAt: $rejectedAt')
+          ..write('rejectedAt: $rejectedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SolicitationMessagesTable extends SolicitationMessages
+    with TableInfo<$SolicitationMessagesTable, SolicitationMessage> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SolicitationMessagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _solicitationIdMeta = const VerificationMeta(
+    'solicitationId',
+  );
+  @override
+  late final GeneratedColumn<int> solicitationId = GeneratedColumn<int>(
+    'solicitation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES solicitations (id)',
+    ),
+  );
+  static const VerificationMeta _senderIdMeta = const VerificationMeta(
+    'senderId',
+  );
+  @override
+  late final GeneratedColumn<int> senderId = GeneratedColumn<int>(
+    'sender_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _messageMeta = const VerificationMeta(
+    'message',
+  );
+  @override
+  late final GeneratedColumn<String> message = GeneratedColumn<String>(
+    'message',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attachmentMeta = const VerificationMeta(
+    'attachment',
+  );
+  @override
+  late final GeneratedColumn<String> attachment = GeneratedColumn<String>(
+    'attachment',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _attachmentTypeMeta = const VerificationMeta(
+    'attachmentType',
+  );
+  @override
+  late final GeneratedColumn<String> attachmentType = GeneratedColumn<String>(
+    'attachment_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isReadMeta = const VerificationMeta('isRead');
+  @override
+  late final GeneratedColumn<bool> isRead = GeneratedColumn<bool>(
+    'is_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_read" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    solicitationId,
+    senderId,
+    message,
+    attachment,
+    attachmentType,
+    isRead,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'solicitation_messages';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SolicitationMessage> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('solicitation_id')) {
+      context.handle(
+        _solicitationIdMeta,
+        solicitationId.isAcceptableOrUnknown(
+          data['solicitation_id']!,
+          _solicitationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_solicitationIdMeta);
+    }
+    if (data.containsKey('sender_id')) {
+      context.handle(
+        _senderIdMeta,
+        senderId.isAcceptableOrUnknown(data['sender_id']!, _senderIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_senderIdMeta);
+    }
+    if (data.containsKey('message')) {
+      context.handle(
+        _messageMeta,
+        message.isAcceptableOrUnknown(data['message']!, _messageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_messageMeta);
+    }
+    if (data.containsKey('attachment')) {
+      context.handle(
+        _attachmentMeta,
+        attachment.isAcceptableOrUnknown(data['attachment']!, _attachmentMeta),
+      );
+    }
+    if (data.containsKey('attachment_type')) {
+      context.handle(
+        _attachmentTypeMeta,
+        attachmentType.isAcceptableOrUnknown(
+          data['attachment_type']!,
+          _attachmentTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_read')) {
+      context.handle(
+        _isReadMeta,
+        isRead.isAcceptableOrUnknown(data['is_read']!, _isReadMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SolicitationMessage map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SolicitationMessage(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      solicitationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}solicitation_id'],
+      )!,
+      senderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sender_id'],
+      )!,
+      message: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}message'],
+      )!,
+      attachment: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attachment'],
+      ),
+      attachmentType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attachment_type'],
+      ),
+      isRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_read'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SolicitationMessagesTable createAlias(String alias) {
+    return $SolicitationMessagesTable(attachedDatabase, alias);
+  }
+}
+
+class SolicitationMessage extends DataClass
+    implements Insertable<SolicitationMessage> {
+  /// ID da mensagem
+  final int id;
+
+  /// Solicitação à qual pertence
+  final int solicitationId;
+
+  /// Utilizador que enviou
+  final int senderId;
+
+  /// Conteúdo da mensagem
+  final String message;
+
+  /// Caminho do anexo (opcional)
+  final String? attachment;
+
+  /// image | pdf | audio | file
+  final String? attachmentType;
+
+  /// Indica se a mensagem foi lida
+  final bool isRead;
+
+  /// Data de envio
+  final DateTime createdAt;
+  const SolicitationMessage({
+    required this.id,
+    required this.solicitationId,
+    required this.senderId,
+    required this.message,
+    this.attachment,
+    this.attachmentType,
+    required this.isRead,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['solicitation_id'] = Variable<int>(solicitationId);
+    map['sender_id'] = Variable<int>(senderId);
+    map['message'] = Variable<String>(message);
+    if (!nullToAbsent || attachment != null) {
+      map['attachment'] = Variable<String>(attachment);
+    }
+    if (!nullToAbsent || attachmentType != null) {
+      map['attachment_type'] = Variable<String>(attachmentType);
+    }
+    map['is_read'] = Variable<bool>(isRead);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SolicitationMessagesCompanion toCompanion(bool nullToAbsent) {
+    return SolicitationMessagesCompanion(
+      id: Value(id),
+      solicitationId: Value(solicitationId),
+      senderId: Value(senderId),
+      message: Value(message),
+      attachment: attachment == null && nullToAbsent
+          ? const Value.absent()
+          : Value(attachment),
+      attachmentType: attachmentType == null && nullToAbsent
+          ? const Value.absent()
+          : Value(attachmentType),
+      isRead: Value(isRead),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SolicitationMessage.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SolicitationMessage(
+      id: serializer.fromJson<int>(json['id']),
+      solicitationId: serializer.fromJson<int>(json['solicitationId']),
+      senderId: serializer.fromJson<int>(json['senderId']),
+      message: serializer.fromJson<String>(json['message']),
+      attachment: serializer.fromJson<String?>(json['attachment']),
+      attachmentType: serializer.fromJson<String?>(json['attachmentType']),
+      isRead: serializer.fromJson<bool>(json['isRead']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'solicitationId': serializer.toJson<int>(solicitationId),
+      'senderId': serializer.toJson<int>(senderId),
+      'message': serializer.toJson<String>(message),
+      'attachment': serializer.toJson<String?>(attachment),
+      'attachmentType': serializer.toJson<String?>(attachmentType),
+      'isRead': serializer.toJson<bool>(isRead),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SolicitationMessage copyWith({
+    int? id,
+    int? solicitationId,
+    int? senderId,
+    String? message,
+    Value<String?> attachment = const Value.absent(),
+    Value<String?> attachmentType = const Value.absent(),
+    bool? isRead,
+    DateTime? createdAt,
+  }) => SolicitationMessage(
+    id: id ?? this.id,
+    solicitationId: solicitationId ?? this.solicitationId,
+    senderId: senderId ?? this.senderId,
+    message: message ?? this.message,
+    attachment: attachment.present ? attachment.value : this.attachment,
+    attachmentType: attachmentType.present
+        ? attachmentType.value
+        : this.attachmentType,
+    isRead: isRead ?? this.isRead,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SolicitationMessage copyWithCompanion(SolicitationMessagesCompanion data) {
+    return SolicitationMessage(
+      id: data.id.present ? data.id.value : this.id,
+      solicitationId: data.solicitationId.present
+          ? data.solicitationId.value
+          : this.solicitationId,
+      senderId: data.senderId.present ? data.senderId.value : this.senderId,
+      message: data.message.present ? data.message.value : this.message,
+      attachment: data.attachment.present
+          ? data.attachment.value
+          : this.attachment,
+      attachmentType: data.attachmentType.present
+          ? data.attachmentType.value
+          : this.attachmentType,
+      isRead: data.isRead.present ? data.isRead.value : this.isRead,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SolicitationMessage(')
+          ..write('id: $id, ')
+          ..write('solicitationId: $solicitationId, ')
+          ..write('senderId: $senderId, ')
+          ..write('message: $message, ')
+          ..write('attachment: $attachment, ')
+          ..write('attachmentType: $attachmentType, ')
+          ..write('isRead: $isRead, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    solicitationId,
+    senderId,
+    message,
+    attachment,
+    attachmentType,
+    isRead,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SolicitationMessage &&
+          other.id == this.id &&
+          other.solicitationId == this.solicitationId &&
+          other.senderId == this.senderId &&
+          other.message == this.message &&
+          other.attachment == this.attachment &&
+          other.attachmentType == this.attachmentType &&
+          other.isRead == this.isRead &&
+          other.createdAt == this.createdAt);
+}
+
+class SolicitationMessagesCompanion
+    extends UpdateCompanion<SolicitationMessage> {
+  final Value<int> id;
+  final Value<int> solicitationId;
+  final Value<int> senderId;
+  final Value<String> message;
+  final Value<String?> attachment;
+  final Value<String?> attachmentType;
+  final Value<bool> isRead;
+  final Value<DateTime> createdAt;
+  const SolicitationMessagesCompanion({
+    this.id = const Value.absent(),
+    this.solicitationId = const Value.absent(),
+    this.senderId = const Value.absent(),
+    this.message = const Value.absent(),
+    this.attachment = const Value.absent(),
+    this.attachmentType = const Value.absent(),
+    this.isRead = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  SolicitationMessagesCompanion.insert({
+    this.id = const Value.absent(),
+    required int solicitationId,
+    required int senderId,
+    required String message,
+    this.attachment = const Value.absent(),
+    this.attachmentType = const Value.absent(),
+    this.isRead = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : solicitationId = Value(solicitationId),
+       senderId = Value(senderId),
+       message = Value(message);
+  static Insertable<SolicitationMessage> custom({
+    Expression<int>? id,
+    Expression<int>? solicitationId,
+    Expression<int>? senderId,
+    Expression<String>? message,
+    Expression<String>? attachment,
+    Expression<String>? attachmentType,
+    Expression<bool>? isRead,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (solicitationId != null) 'solicitation_id': solicitationId,
+      if (senderId != null) 'sender_id': senderId,
+      if (message != null) 'message': message,
+      if (attachment != null) 'attachment': attachment,
+      if (attachmentType != null) 'attachment_type': attachmentType,
+      if (isRead != null) 'is_read': isRead,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  SolicitationMessagesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? solicitationId,
+    Value<int>? senderId,
+    Value<String>? message,
+    Value<String?>? attachment,
+    Value<String?>? attachmentType,
+    Value<bool>? isRead,
+    Value<DateTime>? createdAt,
+  }) {
+    return SolicitationMessagesCompanion(
+      id: id ?? this.id,
+      solicitationId: solicitationId ?? this.solicitationId,
+      senderId: senderId ?? this.senderId,
+      message: message ?? this.message,
+      attachment: attachment ?? this.attachment,
+      attachmentType: attachmentType ?? this.attachmentType,
+      isRead: isRead ?? this.isRead,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (solicitationId.present) {
+      map['solicitation_id'] = Variable<int>(solicitationId.value);
+    }
+    if (senderId.present) {
+      map['sender_id'] = Variable<int>(senderId.value);
+    }
+    if (message.present) {
+      map['message'] = Variable<String>(message.value);
+    }
+    if (attachment.present) {
+      map['attachment'] = Variable<String>(attachment.value);
+    }
+    if (attachmentType.present) {
+      map['attachment_type'] = Variable<String>(attachmentType.value);
+    }
+    if (isRead.present) {
+      map['is_read'] = Variable<bool>(isRead.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SolicitationMessagesCompanion(')
+          ..write('id: $id, ')
+          ..write('solicitationId: $solicitationId, ')
+          ..write('senderId: $senderId, ')
+          ..write('message: $message, ')
+          ..write('attachment: $attachment, ')
+          ..write('attachmentType: $attachmentType, ')
+          ..write('isRead: $isRead, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SolicitationLoadsTable extends SolicitationLoads
+    with TableInfo<$SolicitationLoadsTable, SolicitationLoad> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SolicitationLoadsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _solicitationIdMeta = const VerificationMeta(
+    'solicitationId',
+  );
+  @override
+  late final GeneratedColumn<int> solicitationId = GeneratedColumn<int>(
+    'solicitation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES solicitations (id)',
+    ),
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _loadedByMeta = const VerificationMeta(
+    'loadedBy',
+  );
+  @override
+  late final GeneratedColumn<int> loadedBy = GeneratedColumn<int>(
+    'loaded_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    solicitationId,
+    amount,
+    notes,
+    loadedBy,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'solicitation_loads';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SolicitationLoad> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('solicitation_id')) {
+      context.handle(
+        _solicitationIdMeta,
+        solicitationId.isAcceptableOrUnknown(
+          data['solicitation_id']!,
+          _solicitationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_solicitationIdMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('loaded_by')) {
+      context.handle(
+        _loadedByMeta,
+        loadedBy.isAcceptableOrUnknown(data['loaded_by']!, _loadedByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_loadedByMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SolicitationLoad map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SolicitationLoad(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      solicitationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}solicitation_id'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      loadedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}loaded_by'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SolicitationLoadsTable createAlias(String alias) {
+    return $SolicitationLoadsTable(attachedDatabase, alias);
+  }
+}
+
+class SolicitationLoad extends DataClass
+    implements Insertable<SolicitationLoad> {
+  /// ID do carregamento
+  final int id;
+
+  /// Solicitação relacionada
+  final int solicitationId;
+
+  /// Valor carregado nesta operação
+  final double amount;
+
+  /// Observação do gestor
+  final String? notes;
+
+  /// Gestor que efetuou o carregamento
+  final int loadedBy;
+
+  /// Data do carregamento
+  final DateTime createdAt;
+  const SolicitationLoad({
+    required this.id,
+    required this.solicitationId,
+    required this.amount,
+    this.notes,
+    required this.loadedBy,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['solicitation_id'] = Variable<int>(solicitationId);
+    map['amount'] = Variable<double>(amount);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['loaded_by'] = Variable<int>(loadedBy);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SolicitationLoadsCompanion toCompanion(bool nullToAbsent) {
+    return SolicitationLoadsCompanion(
+      id: Value(id),
+      solicitationId: Value(solicitationId),
+      amount: Value(amount),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      loadedBy: Value(loadedBy),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SolicitationLoad.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SolicitationLoad(
+      id: serializer.fromJson<int>(json['id']),
+      solicitationId: serializer.fromJson<int>(json['solicitationId']),
+      amount: serializer.fromJson<double>(json['amount']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      loadedBy: serializer.fromJson<int>(json['loadedBy']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'solicitationId': serializer.toJson<int>(solicitationId),
+      'amount': serializer.toJson<double>(amount),
+      'notes': serializer.toJson<String?>(notes),
+      'loadedBy': serializer.toJson<int>(loadedBy),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SolicitationLoad copyWith({
+    int? id,
+    int? solicitationId,
+    double? amount,
+    Value<String?> notes = const Value.absent(),
+    int? loadedBy,
+    DateTime? createdAt,
+  }) => SolicitationLoad(
+    id: id ?? this.id,
+    solicitationId: solicitationId ?? this.solicitationId,
+    amount: amount ?? this.amount,
+    notes: notes.present ? notes.value : this.notes,
+    loadedBy: loadedBy ?? this.loadedBy,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SolicitationLoad copyWithCompanion(SolicitationLoadsCompanion data) {
+    return SolicitationLoad(
+      id: data.id.present ? data.id.value : this.id,
+      solicitationId: data.solicitationId.present
+          ? data.solicitationId.value
+          : this.solicitationId,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      loadedBy: data.loadedBy.present ? data.loadedBy.value : this.loadedBy,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SolicitationLoad(')
+          ..write('id: $id, ')
+          ..write('solicitationId: $solicitationId, ')
+          ..write('amount: $amount, ')
+          ..write('notes: $notes, ')
+          ..write('loadedBy: $loadedBy, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, solicitationId, amount, notes, loadedBy, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SolicitationLoad &&
+          other.id == this.id &&
+          other.solicitationId == this.solicitationId &&
+          other.amount == this.amount &&
+          other.notes == this.notes &&
+          other.loadedBy == this.loadedBy &&
+          other.createdAt == this.createdAt);
+}
+
+class SolicitationLoadsCompanion extends UpdateCompanion<SolicitationLoad> {
+  final Value<int> id;
+  final Value<int> solicitationId;
+  final Value<double> amount;
+  final Value<String?> notes;
+  final Value<int> loadedBy;
+  final Value<DateTime> createdAt;
+  const SolicitationLoadsCompanion({
+    this.id = const Value.absent(),
+    this.solicitationId = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.loadedBy = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  SolicitationLoadsCompanion.insert({
+    this.id = const Value.absent(),
+    required int solicitationId,
+    required double amount,
+    this.notes = const Value.absent(),
+    required int loadedBy,
+    this.createdAt = const Value.absent(),
+  }) : solicitationId = Value(solicitationId),
+       amount = Value(amount),
+       loadedBy = Value(loadedBy);
+  static Insertable<SolicitationLoad> custom({
+    Expression<int>? id,
+    Expression<int>? solicitationId,
+    Expression<double>? amount,
+    Expression<String>? notes,
+    Expression<int>? loadedBy,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (solicitationId != null) 'solicitation_id': solicitationId,
+      if (amount != null) 'amount': amount,
+      if (notes != null) 'notes': notes,
+      if (loadedBy != null) 'loaded_by': loadedBy,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  SolicitationLoadsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? solicitationId,
+    Value<double>? amount,
+    Value<String?>? notes,
+    Value<int>? loadedBy,
+    Value<DateTime>? createdAt,
+  }) {
+    return SolicitationLoadsCompanion(
+      id: id ?? this.id,
+      solicitationId: solicitationId ?? this.solicitationId,
+      amount: amount ?? this.amount,
+      notes: notes ?? this.notes,
+      loadedBy: loadedBy ?? this.loadedBy,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (solicitationId.present) {
+      map['solicitation_id'] = Variable<int>(solicitationId.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (loadedBy.present) {
+      map['loaded_by'] = Variable<int>(loadedBy.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SolicitationLoadsCompanion(')
+          ..write('id: $id, ')
+          ..write('solicitationId: $solicitationId, ')
+          ..write('amount: $amount, ')
+          ..write('notes: $notes, ')
+          ..write('loadedBy: $loadedBy, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SolicitationAuditsTable extends SolicitationAudits
+    with TableInfo<$SolicitationAuditsTable, SolicitationAudit> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SolicitationAuditsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _solicitationIdMeta = const VerificationMeta(
+    'solicitationId',
+  );
+  @override
+  late final GeneratedColumn<int> solicitationId = GeneratedColumn<int>(
+    'solicitation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES solicitations (id)',
+    ),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+    'action',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _oldDataMeta = const VerificationMeta(
+    'oldData',
+  );
+  @override
+  late final GeneratedColumn<String> oldData = GeneratedColumn<String>(
+    'old_data',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _newDataMeta = const VerificationMeta(
+    'newData',
+  );
+  @override
+  late final GeneratedColumn<String> newData = GeneratedColumn<String>(
+    'new_data',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    solicitationId,
+    userId,
+    action,
+    oldData,
+    newData,
+    notes,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'solicitation_audits';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SolicitationAudit> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('solicitation_id')) {
+      context.handle(
+        _solicitationIdMeta,
+        solicitationId.isAcceptableOrUnknown(
+          data['solicitation_id']!,
+          _solicitationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_solicitationIdMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('action')) {
+      context.handle(
+        _actionMeta,
+        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionMeta);
+    }
+    if (data.containsKey('old_data')) {
+      context.handle(
+        _oldDataMeta,
+        oldData.isAcceptableOrUnknown(data['old_data']!, _oldDataMeta),
+      );
+    }
+    if (data.containsKey('new_data')) {
+      context.handle(
+        _newDataMeta,
+        newData.isAcceptableOrUnknown(data['new_data']!, _newDataMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SolicitationAudit map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SolicitationAudit(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      solicitationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}solicitation_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      )!,
+      action: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action'],
+      )!,
+      oldData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}old_data'],
+      ),
+      newData: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}new_data'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SolicitationAuditsTable createAlias(String alias) {
+    return $SolicitationAuditsTable(attachedDatabase, alias);
+  }
+}
+
+class SolicitationAudit extends DataClass
+    implements Insertable<SolicitationAudit> {
+  /// ID do registo de auditoria
+  final int id;
+
+  /// Solicitação relacionada
+  final int solicitationId;
+
+  /// Utilizador que realizou a ação
+  final int userId;
+
+  /// Tipo da ação executada
+  ///
+  /// create
+  /// edit
+  /// partial_load
+  /// approve
+  /// reject
+  /// delete
+  /// restore
+  /// share
+  /// message
+  final String action;
+
+  /// Estado anterior da solicitação (JSON)
+  final String? oldData;
+
+  /// Estado após a alteração (JSON)
+  final String? newData;
+
+  /// Observações da ação
+  final String? notes;
+
+  /// Data da auditoria
+  final DateTime createdAt;
+  const SolicitationAudit({
+    required this.id,
+    required this.solicitationId,
+    required this.userId,
+    required this.action,
+    this.oldData,
+    this.newData,
+    this.notes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['solicitation_id'] = Variable<int>(solicitationId);
+    map['user_id'] = Variable<int>(userId);
+    map['action'] = Variable<String>(action);
+    if (!nullToAbsent || oldData != null) {
+      map['old_data'] = Variable<String>(oldData);
+    }
+    if (!nullToAbsent || newData != null) {
+      map['new_data'] = Variable<String>(newData);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SolicitationAuditsCompanion toCompanion(bool nullToAbsent) {
+    return SolicitationAuditsCompanion(
+      id: Value(id),
+      solicitationId: Value(solicitationId),
+      userId: Value(userId),
+      action: Value(action),
+      oldData: oldData == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oldData),
+      newData: newData == null && nullToAbsent
+          ? const Value.absent()
+          : Value(newData),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SolicitationAudit.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SolicitationAudit(
+      id: serializer.fromJson<int>(json['id']),
+      solicitationId: serializer.fromJson<int>(json['solicitationId']),
+      userId: serializer.fromJson<int>(json['userId']),
+      action: serializer.fromJson<String>(json['action']),
+      oldData: serializer.fromJson<String?>(json['oldData']),
+      newData: serializer.fromJson<String?>(json['newData']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'solicitationId': serializer.toJson<int>(solicitationId),
+      'userId': serializer.toJson<int>(userId),
+      'action': serializer.toJson<String>(action),
+      'oldData': serializer.toJson<String?>(oldData),
+      'newData': serializer.toJson<String?>(newData),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SolicitationAudit copyWith({
+    int? id,
+    int? solicitationId,
+    int? userId,
+    String? action,
+    Value<String?> oldData = const Value.absent(),
+    Value<String?> newData = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+  }) => SolicitationAudit(
+    id: id ?? this.id,
+    solicitationId: solicitationId ?? this.solicitationId,
+    userId: userId ?? this.userId,
+    action: action ?? this.action,
+    oldData: oldData.present ? oldData.value : this.oldData,
+    newData: newData.present ? newData.value : this.newData,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SolicitationAudit copyWithCompanion(SolicitationAuditsCompanion data) {
+    return SolicitationAudit(
+      id: data.id.present ? data.id.value : this.id,
+      solicitationId: data.solicitationId.present
+          ? data.solicitationId.value
+          : this.solicitationId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      action: data.action.present ? data.action.value : this.action,
+      oldData: data.oldData.present ? data.oldData.value : this.oldData,
+      newData: data.newData.present ? data.newData.value : this.newData,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SolicitationAudit(')
+          ..write('id: $id, ')
+          ..write('solicitationId: $solicitationId, ')
+          ..write('userId: $userId, ')
+          ..write('action: $action, ')
+          ..write('oldData: $oldData, ')
+          ..write('newData: $newData, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    solicitationId,
+    userId,
+    action,
+    oldData,
+    newData,
+    notes,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SolicitationAudit &&
+          other.id == this.id &&
+          other.solicitationId == this.solicitationId &&
+          other.userId == this.userId &&
+          other.action == this.action &&
+          other.oldData == this.oldData &&
+          other.newData == this.newData &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt);
+}
+
+class SolicitationAuditsCompanion extends UpdateCompanion<SolicitationAudit> {
+  final Value<int> id;
+  final Value<int> solicitationId;
+  final Value<int> userId;
+  final Value<String> action;
+  final Value<String?> oldData;
+  final Value<String?> newData;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  const SolicitationAuditsCompanion({
+    this.id = const Value.absent(),
+    this.solicitationId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.action = const Value.absent(),
+    this.oldData = const Value.absent(),
+    this.newData = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  SolicitationAuditsCompanion.insert({
+    this.id = const Value.absent(),
+    required int solicitationId,
+    required int userId,
+    required String action,
+    this.oldData = const Value.absent(),
+    this.newData = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : solicitationId = Value(solicitationId),
+       userId = Value(userId),
+       action = Value(action);
+  static Insertable<SolicitationAudit> custom({
+    Expression<int>? id,
+    Expression<int>? solicitationId,
+    Expression<int>? userId,
+    Expression<String>? action,
+    Expression<String>? oldData,
+    Expression<String>? newData,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (solicitationId != null) 'solicitation_id': solicitationId,
+      if (userId != null) 'user_id': userId,
+      if (action != null) 'action': action,
+      if (oldData != null) 'old_data': oldData,
+      if (newData != null) 'new_data': newData,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  SolicitationAuditsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? solicitationId,
+    Value<int>? userId,
+    Value<String>? action,
+    Value<String?>? oldData,
+    Value<String?>? newData,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+  }) {
+    return SolicitationAuditsCompanion(
+      id: id ?? this.id,
+      solicitationId: solicitationId ?? this.solicitationId,
+      userId: userId ?? this.userId,
+      action: action ?? this.action,
+      oldData: oldData ?? this.oldData,
+      newData: newData ?? this.newData,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (solicitationId.present) {
+      map['solicitation_id'] = Variable<int>(solicitationId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<int>(userId.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    if (oldData.present) {
+      map['old_data'] = Variable<String>(oldData.value);
+    }
+    if (newData.present) {
+      map['new_data'] = Variable<String>(newData.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SolicitationAuditsCompanion(')
+          ..write('id: $id, ')
+          ..write('solicitationId: $solicitationId, ')
+          ..write('userId: $userId, ')
+          ..write('action: $action, ')
+          ..write('oldData: $oldData, ')
+          ..write('newData: $newData, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SolicitationSharesTable extends SolicitationShares
+    with TableInfo<$SolicitationSharesTable, SolicitationShare> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SolicitationSharesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _solicitationIdMeta = const VerificationMeta(
+    'solicitationId',
+  );
+  @override
+  late final GeneratedColumn<int> solicitationId = GeneratedColumn<int>(
+    'solicitation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES solicitations (id)',
+    ),
+  );
+  static const VerificationMeta _sharedByMeta = const VerificationMeta(
+    'sharedBy',
+  );
+  @override
+  late final GeneratedColumn<int> sharedBy = GeneratedColumn<int>(
+    'shared_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _channelMeta = const VerificationMeta(
+    'channel',
+  );
+  @override
+  late final GeneratedColumn<String> channel = GeneratedColumn<String>(
+    'channel',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recipientMeta = const VerificationMeta(
+    'recipient',
+  );
+  @override
+  late final GeneratedColumn<String> recipient = GeneratedColumn<String>(
+    'recipient',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    solicitationId,
+    sharedBy,
+    channel,
+    recipient,
+    notes,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'solicitation_shares';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SolicitationShare> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('solicitation_id')) {
+      context.handle(
+        _solicitationIdMeta,
+        solicitationId.isAcceptableOrUnknown(
+          data['solicitation_id']!,
+          _solicitationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_solicitationIdMeta);
+    }
+    if (data.containsKey('shared_by')) {
+      context.handle(
+        _sharedByMeta,
+        sharedBy.isAcceptableOrUnknown(data['shared_by']!, _sharedByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sharedByMeta);
+    }
+    if (data.containsKey('channel')) {
+      context.handle(
+        _channelMeta,
+        channel.isAcceptableOrUnknown(data['channel']!, _channelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_channelMeta);
+    }
+    if (data.containsKey('recipient')) {
+      context.handle(
+        _recipientMeta,
+        recipient.isAcceptableOrUnknown(data['recipient']!, _recipientMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SolicitationShare map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SolicitationShare(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      solicitationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}solicitation_id'],
+      )!,
+      sharedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}shared_by'],
+      )!,
+      channel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}channel'],
+      )!,
+      recipient: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recipient'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SolicitationSharesTable createAlias(String alias) {
+    return $SolicitationSharesTable(attachedDatabase, alias);
+  }
+}
+
+class SolicitationShare extends DataClass
+    implements Insertable<SolicitationShare> {
+  /// ID do histórico de partilhaP
+  final int id;
+
+  /// Solicitação partilhada
+  final int solicitationId;
+
+  /// Utilizador que efetuou a partilha
+  final int sharedBy;
+
+  /// Canal utilizado
+  ///
+  /// whatsapp
+  /// email
+  /// sms
+  /// teams
+  /// copy
+  /// export_pdf
+  /// export_excel
+  final String channel;
+
+  /// Destinatário
+  ///
+  /// Número de telefone
+  /// Email
+  /// Nome do grupo
+  /// etc.
+  final String? recipient;
+
+  /// Observações
+  final String? notes;
+
+  /// Data da partilha
+  final DateTime createdAt;
+  const SolicitationShare({
+    required this.id,
+    required this.solicitationId,
+    required this.sharedBy,
+    required this.channel,
+    this.recipient,
+    this.notes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['solicitation_id'] = Variable<int>(solicitationId);
+    map['shared_by'] = Variable<int>(sharedBy);
+    map['channel'] = Variable<String>(channel);
+    if (!nullToAbsent || recipient != null) {
+      map['recipient'] = Variable<String>(recipient);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SolicitationSharesCompanion toCompanion(bool nullToAbsent) {
+    return SolicitationSharesCompanion(
+      id: Value(id),
+      solicitationId: Value(solicitationId),
+      sharedBy: Value(sharedBy),
+      channel: Value(channel),
+      recipient: recipient == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recipient),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SolicitationShare.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SolicitationShare(
+      id: serializer.fromJson<int>(json['id']),
+      solicitationId: serializer.fromJson<int>(json['solicitationId']),
+      sharedBy: serializer.fromJson<int>(json['sharedBy']),
+      channel: serializer.fromJson<String>(json['channel']),
+      recipient: serializer.fromJson<String?>(json['recipient']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'solicitationId': serializer.toJson<int>(solicitationId),
+      'sharedBy': serializer.toJson<int>(sharedBy),
+      'channel': serializer.toJson<String>(channel),
+      'recipient': serializer.toJson<String?>(recipient),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SolicitationShare copyWith({
+    int? id,
+    int? solicitationId,
+    int? sharedBy,
+    String? channel,
+    Value<String?> recipient = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+  }) => SolicitationShare(
+    id: id ?? this.id,
+    solicitationId: solicitationId ?? this.solicitationId,
+    sharedBy: sharedBy ?? this.sharedBy,
+    channel: channel ?? this.channel,
+    recipient: recipient.present ? recipient.value : this.recipient,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SolicitationShare copyWithCompanion(SolicitationSharesCompanion data) {
+    return SolicitationShare(
+      id: data.id.present ? data.id.value : this.id,
+      solicitationId: data.solicitationId.present
+          ? data.solicitationId.value
+          : this.solicitationId,
+      sharedBy: data.sharedBy.present ? data.sharedBy.value : this.sharedBy,
+      channel: data.channel.present ? data.channel.value : this.channel,
+      recipient: data.recipient.present ? data.recipient.value : this.recipient,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SolicitationShare(')
+          ..write('id: $id, ')
+          ..write('solicitationId: $solicitationId, ')
+          ..write('sharedBy: $sharedBy, ')
+          ..write('channel: $channel, ')
+          ..write('recipient: $recipient, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    solicitationId,
+    sharedBy,
+    channel,
+    recipient,
+    notes,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SolicitationShare &&
+          other.id == this.id &&
+          other.solicitationId == this.solicitationId &&
+          other.sharedBy == this.sharedBy &&
+          other.channel == this.channel &&
+          other.recipient == this.recipient &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt);
+}
+
+class SolicitationSharesCompanion extends UpdateCompanion<SolicitationShare> {
+  final Value<int> id;
+  final Value<int> solicitationId;
+  final Value<int> sharedBy;
+  final Value<String> channel;
+  final Value<String?> recipient;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  const SolicitationSharesCompanion({
+    this.id = const Value.absent(),
+    this.solicitationId = const Value.absent(),
+    this.sharedBy = const Value.absent(),
+    this.channel = const Value.absent(),
+    this.recipient = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  SolicitationSharesCompanion.insert({
+    this.id = const Value.absent(),
+    required int solicitationId,
+    required int sharedBy,
+    required String channel,
+    this.recipient = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : solicitationId = Value(solicitationId),
+       sharedBy = Value(sharedBy),
+       channel = Value(channel);
+  static Insertable<SolicitationShare> custom({
+    Expression<int>? id,
+    Expression<int>? solicitationId,
+    Expression<int>? sharedBy,
+    Expression<String>? channel,
+    Expression<String>? recipient,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (solicitationId != null) 'solicitation_id': solicitationId,
+      if (sharedBy != null) 'shared_by': sharedBy,
+      if (channel != null) 'channel': channel,
+      if (recipient != null) 'recipient': recipient,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  SolicitationSharesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? solicitationId,
+    Value<int>? sharedBy,
+    Value<String>? channel,
+    Value<String?>? recipient,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+  }) {
+    return SolicitationSharesCompanion(
+      id: id ?? this.id,
+      solicitationId: solicitationId ?? this.solicitationId,
+      sharedBy: sharedBy ?? this.sharedBy,
+      channel: channel ?? this.channel,
+      recipient: recipient ?? this.recipient,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (solicitationId.present) {
+      map['solicitation_id'] = Variable<int>(solicitationId.value);
+    }
+    if (sharedBy.present) {
+      map['shared_by'] = Variable<int>(sharedBy.value);
+    }
+    if (channel.present) {
+      map['channel'] = Variable<String>(channel.value);
+    }
+    if (recipient.present) {
+      map['recipient'] = Variable<String>(recipient.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SolicitationSharesCompanion(')
+          ..write('id: $id, ')
+          ..write('solicitationId: $solicitationId, ')
+          ..write('sharedBy: $sharedBy, ')
+          ..write('channel: $channel, ')
+          ..write('recipient: $recipient, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SolicitationResponsesTable extends SolicitationResponses
+    with TableInfo<$SolicitationResponsesTable, SolicitationResponse> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SolicitationResponsesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _solicitationIdMeta = const VerificationMeta(
+    'solicitationId',
+  );
+  @override
+  late final GeneratedColumn<int> solicitationId = GeneratedColumn<int>(
+    'solicitation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES solicitations (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _responderIdMeta = const VerificationMeta(
+    'responderId',
+  );
+  @override
+  late final GeneratedColumn<int> responderId = GeneratedColumn<int>(
+    'responder_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+    'action',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _messageMeta = const VerificationMeta(
+    'message',
+  );
+  @override
+  late final GeneratedColumn<String> message = GeneratedColumn<String>(
+    'message',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sharedMeta = const VerificationMeta('shared');
+  @override
+  late final GeneratedColumn<bool> shared = GeneratedColumn<bool>(
+    'shared',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("shared" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _sharedAtMeta = const VerificationMeta(
+    'sharedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> sharedAt = GeneratedColumn<DateTime>(
+    'shared_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shareChannelMeta = const VerificationMeta(
+    'shareChannel',
+  );
+  @override
+  late final GeneratedColumn<String> shareChannel = GeneratedColumn<String>(
+    'share_channel',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    solicitationId,
+    responderId,
+    action,
+    message,
+    reason,
+    amount,
+    shared,
+    sharedAt,
+    shareChannel,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'solicitation_responses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SolicitationResponse> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('solicitation_id')) {
+      context.handle(
+        _solicitationIdMeta,
+        solicitationId.isAcceptableOrUnknown(
+          data['solicitation_id']!,
+          _solicitationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_solicitationIdMeta);
+    }
+    if (data.containsKey('responder_id')) {
+      context.handle(
+        _responderIdMeta,
+        responderId.isAcceptableOrUnknown(
+          data['responder_id']!,
+          _responderIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_responderIdMeta);
+    }
+    if (data.containsKey('action')) {
+      context.handle(
+        _actionMeta,
+        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionMeta);
+    }
+    if (data.containsKey('message')) {
+      context.handle(
+        _messageMeta,
+        message.isAcceptableOrUnknown(data['message']!, _messageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_messageMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    }
+    if (data.containsKey('shared')) {
+      context.handle(
+        _sharedMeta,
+        shared.isAcceptableOrUnknown(data['shared']!, _sharedMeta),
+      );
+    }
+    if (data.containsKey('shared_at')) {
+      context.handle(
+        _sharedAtMeta,
+        sharedAt.isAcceptableOrUnknown(data['shared_at']!, _sharedAtMeta),
+      );
+    }
+    if (data.containsKey('share_channel')) {
+      context.handle(
+        _shareChannelMeta,
+        shareChannel.isAcceptableOrUnknown(
+          data['share_channel']!,
+          _shareChannelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SolicitationResponse map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SolicitationResponse(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      solicitationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}solicitation_id'],
+      )!,
+      responderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}responder_id'],
+      )!,
+      action: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action'],
+      )!,
+      message: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}message'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      ),
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      ),
+      shared: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}shared'],
+      )!,
+      sharedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}shared_at'],
+      ),
+      shareChannel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}share_channel'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SolicitationResponsesTable createAlias(String alias) {
+    return $SolicitationResponsesTable(attachedDatabase, alias);
+  }
+}
+
+class SolicitationResponse extends DataClass
+    implements Insertable<SolicitationResponse> {
+  final int id;
+
+  /// Solicitação relacionada
+  final int solicitationId;
+
+  /// Gestor que respondeu
+  final int responderId;
+
+  /// approve | reject | partial_load
+  final String action;
+
+  /// Resposta oficial enviada ao vendedor
+  final String message;
+
+  /// Motivo (utilizado principalmente na rejeição)
+  final String? reason;
+
+  /// Valor carregado (quando action = partial_load)
+  final double? amount;
+
+  /// Se esta resposta já foi partilhada
+  final bool shared;
+
+  /// Data da partilha
+  final DateTime? sharedAt;
+
+  /// Canal utilizado
+  final String? shareChannel;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const SolicitationResponse({
+    required this.id,
+    required this.solicitationId,
+    required this.responderId,
+    required this.action,
+    required this.message,
+    this.reason,
+    this.amount,
+    required this.shared,
+    this.sharedAt,
+    this.shareChannel,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['solicitation_id'] = Variable<int>(solicitationId);
+    map['responder_id'] = Variable<int>(responderId);
+    map['action'] = Variable<String>(action);
+    map['message'] = Variable<String>(message);
+    if (!nullToAbsent || reason != null) {
+      map['reason'] = Variable<String>(reason);
+    }
+    if (!nullToAbsent || amount != null) {
+      map['amount'] = Variable<double>(amount);
+    }
+    map['shared'] = Variable<bool>(shared);
+    if (!nullToAbsent || sharedAt != null) {
+      map['shared_at'] = Variable<DateTime>(sharedAt);
+    }
+    if (!nullToAbsent || shareChannel != null) {
+      map['share_channel'] = Variable<String>(shareChannel);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  SolicitationResponsesCompanion toCompanion(bool nullToAbsent) {
+    return SolicitationResponsesCompanion(
+      id: Value(id),
+      solicitationId: Value(solicitationId),
+      responderId: Value(responderId),
+      action: Value(action),
+      message: Value(message),
+      reason: reason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reason),
+      amount: amount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amount),
+      shared: Value(shared),
+      sharedAt: sharedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sharedAt),
+      shareChannel: shareChannel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shareChannel),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SolicitationResponse.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SolicitationResponse(
+      id: serializer.fromJson<int>(json['id']),
+      solicitationId: serializer.fromJson<int>(json['solicitationId']),
+      responderId: serializer.fromJson<int>(json['responderId']),
+      action: serializer.fromJson<String>(json['action']),
+      message: serializer.fromJson<String>(json['message']),
+      reason: serializer.fromJson<String?>(json['reason']),
+      amount: serializer.fromJson<double?>(json['amount']),
+      shared: serializer.fromJson<bool>(json['shared']),
+      sharedAt: serializer.fromJson<DateTime?>(json['sharedAt']),
+      shareChannel: serializer.fromJson<String?>(json['shareChannel']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'solicitationId': serializer.toJson<int>(solicitationId),
+      'responderId': serializer.toJson<int>(responderId),
+      'action': serializer.toJson<String>(action),
+      'message': serializer.toJson<String>(message),
+      'reason': serializer.toJson<String?>(reason),
+      'amount': serializer.toJson<double?>(amount),
+      'shared': serializer.toJson<bool>(shared),
+      'sharedAt': serializer.toJson<DateTime?>(sharedAt),
+      'shareChannel': serializer.toJson<String?>(shareChannel),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  SolicitationResponse copyWith({
+    int? id,
+    int? solicitationId,
+    int? responderId,
+    String? action,
+    String? message,
+    Value<String?> reason = const Value.absent(),
+    Value<double?> amount = const Value.absent(),
+    bool? shared,
+    Value<DateTime?> sharedAt = const Value.absent(),
+    Value<String?> shareChannel = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => SolicitationResponse(
+    id: id ?? this.id,
+    solicitationId: solicitationId ?? this.solicitationId,
+    responderId: responderId ?? this.responderId,
+    action: action ?? this.action,
+    message: message ?? this.message,
+    reason: reason.present ? reason.value : this.reason,
+    amount: amount.present ? amount.value : this.amount,
+    shared: shared ?? this.shared,
+    sharedAt: sharedAt.present ? sharedAt.value : this.sharedAt,
+    shareChannel: shareChannel.present ? shareChannel.value : this.shareChannel,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SolicitationResponse copyWithCompanion(SolicitationResponsesCompanion data) {
+    return SolicitationResponse(
+      id: data.id.present ? data.id.value : this.id,
+      solicitationId: data.solicitationId.present
+          ? data.solicitationId.value
+          : this.solicitationId,
+      responderId: data.responderId.present
+          ? data.responderId.value
+          : this.responderId,
+      action: data.action.present ? data.action.value : this.action,
+      message: data.message.present ? data.message.value : this.message,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      shared: data.shared.present ? data.shared.value : this.shared,
+      sharedAt: data.sharedAt.present ? data.sharedAt.value : this.sharedAt,
+      shareChannel: data.shareChannel.present
+          ? data.shareChannel.value
+          : this.shareChannel,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SolicitationResponse(')
+          ..write('id: $id, ')
+          ..write('solicitationId: $solicitationId, ')
+          ..write('responderId: $responderId, ')
+          ..write('action: $action, ')
+          ..write('message: $message, ')
+          ..write('reason: $reason, ')
+          ..write('amount: $amount, ')
+          ..write('shared: $shared, ')
+          ..write('sharedAt: $sharedAt, ')
+          ..write('shareChannel: $shareChannel, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    solicitationId,
+    responderId,
+    action,
+    message,
+    reason,
+    amount,
+    shared,
+    sharedAt,
+    shareChannel,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SolicitationResponse &&
+          other.id == this.id &&
+          other.solicitationId == this.solicitationId &&
+          other.responderId == this.responderId &&
+          other.action == this.action &&
+          other.message == this.message &&
+          other.reason == this.reason &&
+          other.amount == this.amount &&
+          other.shared == this.shared &&
+          other.sharedAt == this.sharedAt &&
+          other.shareChannel == this.shareChannel &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SolicitationResponsesCompanion
+    extends UpdateCompanion<SolicitationResponse> {
+  final Value<int> id;
+  final Value<int> solicitationId;
+  final Value<int> responderId;
+  final Value<String> action;
+  final Value<String> message;
+  final Value<String?> reason;
+  final Value<double?> amount;
+  final Value<bool> shared;
+  final Value<DateTime?> sharedAt;
+  final Value<String?> shareChannel;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  const SolicitationResponsesCompanion({
+    this.id = const Value.absent(),
+    this.solicitationId = const Value.absent(),
+    this.responderId = const Value.absent(),
+    this.action = const Value.absent(),
+    this.message = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.shared = const Value.absent(),
+    this.sharedAt = const Value.absent(),
+    this.shareChannel = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  SolicitationResponsesCompanion.insert({
+    this.id = const Value.absent(),
+    required int solicitationId,
+    required int responderId,
+    required String action,
+    required String message,
+    this.reason = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.shared = const Value.absent(),
+    this.sharedAt = const Value.absent(),
+    this.shareChannel = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  }) : solicitationId = Value(solicitationId),
+       responderId = Value(responderId),
+       action = Value(action),
+       message = Value(message);
+  static Insertable<SolicitationResponse> custom({
+    Expression<int>? id,
+    Expression<int>? solicitationId,
+    Expression<int>? responderId,
+    Expression<String>? action,
+    Expression<String>? message,
+    Expression<String>? reason,
+    Expression<double>? amount,
+    Expression<bool>? shared,
+    Expression<DateTime>? sharedAt,
+    Expression<String>? shareChannel,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (solicitationId != null) 'solicitation_id': solicitationId,
+      if (responderId != null) 'responder_id': responderId,
+      if (action != null) 'action': action,
+      if (message != null) 'message': message,
+      if (reason != null) 'reason': reason,
+      if (amount != null) 'amount': amount,
+      if (shared != null) 'shared': shared,
+      if (sharedAt != null) 'shared_at': sharedAt,
+      if (shareChannel != null) 'share_channel': shareChannel,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  SolicitationResponsesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? solicitationId,
+    Value<int>? responderId,
+    Value<String>? action,
+    Value<String>? message,
+    Value<String?>? reason,
+    Value<double?>? amount,
+    Value<bool>? shared,
+    Value<DateTime?>? sharedAt,
+    Value<String?>? shareChannel,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+  }) {
+    return SolicitationResponsesCompanion(
+      id: id ?? this.id,
+      solicitationId: solicitationId ?? this.solicitationId,
+      responderId: responderId ?? this.responderId,
+      action: action ?? this.action,
+      message: message ?? this.message,
+      reason: reason ?? this.reason,
+      amount: amount ?? this.amount,
+      shared: shared ?? this.shared,
+      sharedAt: sharedAt ?? this.sharedAt,
+      shareChannel: shareChannel ?? this.shareChannel,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (solicitationId.present) {
+      map['solicitation_id'] = Variable<int>(solicitationId.value);
+    }
+    if (responderId.present) {
+      map['responder_id'] = Variable<int>(responderId.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    if (message.present) {
+      map['message'] = Variable<String>(message.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (shared.present) {
+      map['shared'] = Variable<bool>(shared.value);
+    }
+    if (sharedAt.present) {
+      map['shared_at'] = Variable<DateTime>(sharedAt.value);
+    }
+    if (shareChannel.present) {
+      map['share_channel'] = Variable<String>(shareChannel.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SolicitationResponsesCompanion(')
+          ..write('id: $id, ')
+          ..write('solicitationId: $solicitationId, ')
+          ..write('responderId: $responderId, ')
+          ..write('action: $action, ')
+          ..write('message: $message, ')
+          ..write('reason: $reason, ')
+          ..write('amount: $amount, ')
+          ..write('shared: $shared, ')
+          ..write('sharedAt: $sharedAt, ')
+          ..write('shareChannel: $shareChannel, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
@@ -6833,6 +9843,16 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SolicitationPermissionsTable solicitationPermissions =
       $SolicitationPermissionsTable(this);
   late final $SolicitationsTable solicitations = $SolicitationsTable(this);
+  late final $SolicitationMessagesTable solicitationMessages =
+      $SolicitationMessagesTable(this);
+  late final $SolicitationLoadsTable solicitationLoads =
+      $SolicitationLoadsTable(this);
+  late final $SolicitationAuditsTable solicitationAudits =
+      $SolicitationAuditsTable(this);
+  late final $SolicitationSharesTable solicitationShares =
+      $SolicitationSharesTable(this);
+  late final $SolicitationResponsesTable solicitationResponses =
+      $SolicitationResponsesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6852,7 +9872,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     solicitationSubtypes,
     solicitationPermissions,
     solicitations,
+    solicitationMessages,
+    solicitationLoads,
+    solicitationAudits,
+    solicitationShares,
+    solicitationResponses,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'solicitations',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('solicitation_responses', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$UsersTableCreateCompanionBuilder =
@@ -6918,19 +9953,129 @@ final class $$UsersTableReferences
     );
   }
 
-  static MultiTypedResultKey<$SolicitationsTable, List<Solicitation>>
-  _solicitationsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.solicitations,
-    aliasName: $_aliasNameGenerator(db.users.id, db.solicitations.vendedorId),
-  );
+  static MultiTypedResultKey<
+    $SolicitationMessagesTable,
+    List<SolicitationMessage>
+  >
+  _solicitationMessagesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.solicitationMessages,
+        aliasName: $_aliasNameGenerator(
+          db.users.id,
+          db.solicitationMessages.senderId,
+        ),
+      );
 
-  $$SolicitationsTableProcessedTableManager get solicitationsRefs {
-    final manager = $$SolicitationsTableTableManager(
+  $$SolicitationMessagesTableProcessedTableManager
+  get solicitationMessagesRefs {
+    final manager = $$SolicitationMessagesTableTableManager(
       $_db,
-      $_db.solicitations,
-    ).filter((f) => f.vendedorId.id.sqlEquals($_itemColumn<int>('id')!));
+      $_db.solicitationMessages,
+    ).filter((f) => f.senderId.id.sqlEquals($_itemColumn<int>('id')!));
 
-    final cache = $_typedResult.readTableOrNull(_solicitationsRefsTable($_db));
+    final cache = $_typedResult.readTableOrNull(
+      _solicitationMessagesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SolicitationLoadsTable, List<SolicitationLoad>>
+  _solicitationLoadsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.solicitationLoads,
+        aliasName: $_aliasNameGenerator(
+          db.users.id,
+          db.solicitationLoads.loadedBy,
+        ),
+      );
+
+  $$SolicitationLoadsTableProcessedTableManager get solicitationLoadsRefs {
+    final manager = $$SolicitationLoadsTableTableManager(
+      $_db,
+      $_db.solicitationLoads,
+    ).filter((f) => f.loadedBy.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _solicitationLoadsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SolicitationAuditsTable, List<SolicitationAudit>>
+  _solicitationAuditsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.solicitationAudits,
+        aliasName: $_aliasNameGenerator(
+          db.users.id,
+          db.solicitationAudits.userId,
+        ),
+      );
+
+  $$SolicitationAuditsTableProcessedTableManager get solicitationAuditsRefs {
+    final manager = $$SolicitationAuditsTableTableManager(
+      $_db,
+      $_db.solicitationAudits,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _solicitationAuditsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SolicitationSharesTable, List<SolicitationShare>>
+  _solicitationSharesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.solicitationShares,
+        aliasName: $_aliasNameGenerator(
+          db.users.id,
+          db.solicitationShares.sharedBy,
+        ),
+      );
+
+  $$SolicitationSharesTableProcessedTableManager get solicitationSharesRefs {
+    final manager = $$SolicitationSharesTableTableManager(
+      $_db,
+      $_db.solicitationShares,
+    ).filter((f) => f.sharedBy.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _solicitationSharesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $SolicitationResponsesTable,
+    List<SolicitationResponse>
+  >
+  _solicitationResponsesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.solicitationResponses,
+        aliasName: $_aliasNameGenerator(
+          db.users.id,
+          db.solicitationResponses.responderId,
+        ),
+      );
+
+  $$SolicitationResponsesTableProcessedTableManager
+  get solicitationResponsesRefs {
+    final manager = $$SolicitationResponsesTableTableManager(
+      $_db,
+      $_db.solicitationResponses,
+    ).filter((f) => f.responderId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _solicitationResponsesRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -7031,28 +10176,129 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
     return f(composer);
   }
 
-  Expression<bool> solicitationsRefs(
-    Expression<bool> Function($$SolicitationsTableFilterComposer f) f,
+  Expression<bool> solicitationMessagesRefs(
+    Expression<bool> Function($$SolicitationMessagesTableFilterComposer f) f,
   ) {
-    final $$SolicitationsTableFilterComposer composer = $composerBuilder(
+    final $$SolicitationMessagesTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
-      referencedTable: $db.solicitations,
-      getReferencedColumn: (t) => t.vendedorId,
+      referencedTable: $db.solicitationMessages,
+      getReferencedColumn: (t) => t.senderId,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$SolicitationsTableFilterComposer(
+          }) => $$SolicitationMessagesTableFilterComposer(
             $db: $db,
-            $table: $db.solicitations,
+            $table: $db.solicitationMessages,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> solicitationLoadsRefs(
+    Expression<bool> Function($$SolicitationLoadsTableFilterComposer f) f,
+  ) {
+    final $$SolicitationLoadsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.solicitationLoads,
+      getReferencedColumn: (t) => t.loadedBy,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationLoadsTableFilterComposer(
+            $db: $db,
+            $table: $db.solicitationLoads,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> solicitationAuditsRefs(
+    Expression<bool> Function($$SolicitationAuditsTableFilterComposer f) f,
+  ) {
+    final $$SolicitationAuditsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.solicitationAudits,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationAuditsTableFilterComposer(
+            $db: $db,
+            $table: $db.solicitationAudits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> solicitationSharesRefs(
+    Expression<bool> Function($$SolicitationSharesTableFilterComposer f) f,
+  ) {
+    final $$SolicitationSharesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.solicitationShares,
+      getReferencedColumn: (t) => t.sharedBy,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationSharesTableFilterComposer(
+            $db: $db,
+            $table: $db.solicitationShares,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> solicitationResponsesRefs(
+    Expression<bool> Function($$SolicitationResponsesTableFilterComposer f) f,
+  ) {
+    final $$SolicitationResponsesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.solicitationResponses,
+          getReferencedColumn: (t) => t.responderId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SolicitationResponsesTableFilterComposer(
+                $db: $db,
+                $table: $db.solicitationResponses,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -7201,28 +10447,133 @@ class $$UsersTableAnnotationComposer
     return f(composer);
   }
 
-  Expression<T> solicitationsRefs<T extends Object>(
-    Expression<T> Function($$SolicitationsTableAnnotationComposer a) f,
+  Expression<T> solicitationMessagesRefs<T extends Object>(
+    Expression<T> Function($$SolicitationMessagesTableAnnotationComposer a) f,
   ) {
-    final $$SolicitationsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.solicitations,
-      getReferencedColumn: (t) => t.vendedorId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$SolicitationsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.solicitations,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
+    final $$SolicitationMessagesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.solicitationMessages,
+          getReferencedColumn: (t) => t.senderId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
                 $removeJoinBuilderFromRootComposer,
-          ),
-    );
+              }) => $$SolicitationMessagesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.solicitationMessages,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> solicitationLoadsRefs<T extends Object>(
+    Expression<T> Function($$SolicitationLoadsTableAnnotationComposer a) f,
+  ) {
+    final $$SolicitationLoadsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.solicitationLoads,
+          getReferencedColumn: (t) => t.loadedBy,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SolicitationLoadsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.solicitationLoads,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> solicitationAuditsRefs<T extends Object>(
+    Expression<T> Function($$SolicitationAuditsTableAnnotationComposer a) f,
+  ) {
+    final $$SolicitationAuditsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.solicitationAudits,
+          getReferencedColumn: (t) => t.userId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SolicitationAuditsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.solicitationAudits,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> solicitationSharesRefs<T extends Object>(
+    Expression<T> Function($$SolicitationSharesTableAnnotationComposer a) f,
+  ) {
+    final $$SolicitationSharesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.solicitationShares,
+          getReferencedColumn: (t) => t.sharedBy,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SolicitationSharesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.solicitationShares,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> solicitationResponsesRefs<T extends Object>(
+    Expression<T> Function($$SolicitationResponsesTableAnnotationComposer a) f,
+  ) {
+    final $$SolicitationResponsesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.solicitationResponses,
+          getReferencedColumn: (t) => t.responderId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SolicitationResponsesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.solicitationResponses,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -7242,7 +10593,11 @@ class $$UsersTableTableManager
           User,
           PrefetchHooks Function({
             bool solicitationPermissionsRefs,
-            bool solicitationsRefs,
+            bool solicitationMessagesRefs,
+            bool solicitationLoadsRefs,
+            bool solicitationAuditsRefs,
+            bool solicitationSharesRefs,
+            bool solicitationResponsesRefs,
           })
         > {
   $$UsersTableTableManager(_$AppDatabase db, $UsersTable table)
@@ -7321,13 +10676,21 @@ class $$UsersTableTableManager
           prefetchHooksCallback:
               ({
                 solicitationPermissionsRefs = false,
-                solicitationsRefs = false,
+                solicitationMessagesRefs = false,
+                solicitationLoadsRefs = false,
+                solicitationAuditsRefs = false,
+                solicitationSharesRefs = false,
+                solicitationResponsesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (solicitationPermissionsRefs) db.solicitationPermissions,
-                    if (solicitationsRefs) db.solicitations,
+                    if (solicitationMessagesRefs) db.solicitationMessages,
+                    if (solicitationLoadsRefs) db.solicitationLoads,
+                    if (solicitationAuditsRefs) db.solicitationAudits,
+                    if (solicitationSharesRefs) db.solicitationShares,
+                    if (solicitationResponsesRefs) db.solicitationResponses,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -7353,24 +10716,108 @@ class $$UsersTableTableManager
                               ),
                           typedResults: items,
                         ),
-                      if (solicitationsRefs)
+                      if (solicitationMessagesRefs)
                         await $_getPrefetchedData<
                           User,
                           $UsersTable,
-                          Solicitation
+                          SolicitationMessage
                         >(
                           currentTable: table,
                           referencedTable: $$UsersTableReferences
-                              ._solicitationsRefsTable(db),
+                              ._solicitationMessagesRefsTable(db),
                           managerFromTypedResult: (p0) =>
                               $$UsersTableReferences(
                                 db,
                                 table,
                                 p0,
-                              ).solicitationsRefs,
+                              ).solicitationMessagesRefs,
                           referencedItemsForCurrentItem:
                               (item, referencedItems) => referencedItems.where(
-                                (e) => e.vendedorId == item.id,
+                                (e) => e.senderId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (solicitationLoadsRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          SolicitationLoad
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._solicitationLoadsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).solicitationLoadsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.loadedBy == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (solicitationAuditsRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          SolicitationAudit
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._solicitationAuditsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).solicitationAuditsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.userId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (solicitationSharesRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          SolicitationShare
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._solicitationSharesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).solicitationSharesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.sharedBy == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (solicitationResponsesRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          SolicitationResponse
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._solicitationResponsesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).solicitationResponsesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.responderId == item.id,
                               ),
                           typedResults: items,
                         ),
@@ -7396,7 +10843,11 @@ typedef $$UsersTableProcessedTableManager =
       User,
       PrefetchHooks Function({
         bool solicitationPermissionsRefs,
-        bool solicitationsRefs,
+        bool solicitationMessagesRefs,
+        bool solicitationLoadsRefs,
+        bool solicitationAuditsRefs,
+        bool solicitationSharesRefs,
+        bool solicitationResponsesRefs,
       })
     >;
 typedef $$ProductsTableCreateCompanionBuilder =
@@ -11049,14 +14500,20 @@ typedef $$SolicitationsTableCreateCompanionBuilder =
       required int typeId,
       required int subtypeId,
       required double valor,
+      Value<double> loadedAmount,
+      Value<double> remainingAmount,
       Value<String?> observacao,
-      Value<int> status,
+      Value<String> status,
       Value<String?> notaAdmin,
-      Value<int?> adminId,
+      Value<String?> rejectionReason,
+      Value<int?> approvedBy,
+      Value<int?> rejectedBy,
+      Value<int?> deletedBy,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
       Value<DateTime?> approvedAt,
       Value<DateTime?> rejectedAt,
+      Value<DateTime?> deletedAt,
     });
 typedef $$SolicitationsTableUpdateCompanionBuilder =
     SolicitationsCompanion Function({
@@ -11065,14 +14522,20 @@ typedef $$SolicitationsTableUpdateCompanionBuilder =
       Value<int> typeId,
       Value<int> subtypeId,
       Value<double> valor,
+      Value<double> loadedAmount,
+      Value<double> remainingAmount,
       Value<String?> observacao,
-      Value<int> status,
+      Value<String> status,
       Value<String?> notaAdmin,
-      Value<int?> adminId,
+      Value<String?> rejectionReason,
+      Value<int?> approvedBy,
+      Value<int?> rejectedBy,
+      Value<int?> deletedBy,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
       Value<DateTime?> approvedAt,
       Value<DateTime?> rejectedAt,
+      Value<DateTime?> deletedAt,
     });
 
 final class $$SolicitationsTableReferences
@@ -11141,6 +14604,188 @@ final class $$SolicitationsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static $UsersTable _approvedByTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.solicitations.approvedBy, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get approvedBy {
+    final $_column = $_itemColumn<int>('approved_by');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_approvedByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _rejectedByTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.solicitations.rejectedBy, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get rejectedBy {
+    final $_column = $_itemColumn<int>('rejected_by');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_rejectedByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _deletedByTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.solicitations.deletedBy, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get deletedBy {
+    final $_column = $_itemColumn<int>('deleted_by');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_deletedByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $SolicitationMessagesTable,
+    List<SolicitationMessage>
+  >
+  _solicitationMessagesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.solicitationMessages,
+        aliasName: $_aliasNameGenerator(
+          db.solicitations.id,
+          db.solicitationMessages.solicitationId,
+        ),
+      );
+
+  $$SolicitationMessagesTableProcessedTableManager
+  get solicitationMessagesRefs {
+    final manager = $$SolicitationMessagesTableTableManager(
+      $_db,
+      $_db.solicitationMessages,
+    ).filter((f) => f.solicitationId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _solicitationMessagesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SolicitationLoadsTable, List<SolicitationLoad>>
+  _solicitationLoadsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.solicitationLoads,
+        aliasName: $_aliasNameGenerator(
+          db.solicitations.id,
+          db.solicitationLoads.solicitationId,
+        ),
+      );
+
+  $$SolicitationLoadsTableProcessedTableManager get solicitationLoadsRefs {
+    final manager = $$SolicitationLoadsTableTableManager(
+      $_db,
+      $_db.solicitationLoads,
+    ).filter((f) => f.solicitationId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _solicitationLoadsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SolicitationAuditsTable, List<SolicitationAudit>>
+  _solicitationAuditsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.solicitationAudits,
+        aliasName: $_aliasNameGenerator(
+          db.solicitations.id,
+          db.solicitationAudits.solicitationId,
+        ),
+      );
+
+  $$SolicitationAuditsTableProcessedTableManager get solicitationAuditsRefs {
+    final manager = $$SolicitationAuditsTableTableManager(
+      $_db,
+      $_db.solicitationAudits,
+    ).filter((f) => f.solicitationId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _solicitationAuditsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SolicitationSharesTable, List<SolicitationShare>>
+  _solicitationSharesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.solicitationShares,
+        aliasName: $_aliasNameGenerator(
+          db.solicitations.id,
+          db.solicitationShares.solicitationId,
+        ),
+      );
+
+  $$SolicitationSharesTableProcessedTableManager get solicitationSharesRefs {
+    final manager = $$SolicitationSharesTableTableManager(
+      $_db,
+      $_db.solicitationShares,
+    ).filter((f) => f.solicitationId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _solicitationSharesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $SolicitationResponsesTable,
+    List<SolicitationResponse>
+  >
+  _solicitationResponsesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.solicitationResponses,
+        aliasName: $_aliasNameGenerator(
+          db.solicitations.id,
+          db.solicitationResponses.solicitationId,
+        ),
+      );
+
+  $$SolicitationResponsesTableProcessedTableManager
+  get solicitationResponsesRefs {
+    final manager = $$SolicitationResponsesTableTableManager(
+      $_db,
+      $_db.solicitationResponses,
+    ).filter((f) => f.solicitationId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _solicitationResponsesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$SolicitationsTableFilterComposer
@@ -11162,12 +14807,22 @@ class $$SolicitationsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<double> get loadedAmount => $composableBuilder(
+    column: $table.loadedAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get remainingAmount => $composableBuilder(
+    column: $table.remainingAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get observacao => $composableBuilder(
     column: $table.observacao,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get status => $composableBuilder(
+  ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnFilters(column),
   );
@@ -11177,8 +14832,8 @@ class $$SolicitationsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get adminId => $composableBuilder(
-    column: $table.adminId,
+  ColumnFilters<String> get rejectionReason => $composableBuilder(
+    column: $table.rejectionReason,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11199,6 +14854,11 @@ class $$SolicitationsTableFilterComposer
 
   ColumnFilters<DateTime> get rejectedAt => $composableBuilder(
     column: $table.rejectedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11270,6 +14930,201 @@ class $$SolicitationsTableFilterComposer
     );
     return composer;
   }
+
+  $$UsersTableFilterComposer get approvedBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.approvedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get rejectedBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.rejectedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get deletedBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deletedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> solicitationMessagesRefs(
+    Expression<bool> Function($$SolicitationMessagesTableFilterComposer f) f,
+  ) {
+    final $$SolicitationMessagesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.solicitationMessages,
+      getReferencedColumn: (t) => t.solicitationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationMessagesTableFilterComposer(
+            $db: $db,
+            $table: $db.solicitationMessages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> solicitationLoadsRefs(
+    Expression<bool> Function($$SolicitationLoadsTableFilterComposer f) f,
+  ) {
+    final $$SolicitationLoadsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.solicitationLoads,
+      getReferencedColumn: (t) => t.solicitationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationLoadsTableFilterComposer(
+            $db: $db,
+            $table: $db.solicitationLoads,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> solicitationAuditsRefs(
+    Expression<bool> Function($$SolicitationAuditsTableFilterComposer f) f,
+  ) {
+    final $$SolicitationAuditsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.solicitationAudits,
+      getReferencedColumn: (t) => t.solicitationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationAuditsTableFilterComposer(
+            $db: $db,
+            $table: $db.solicitationAudits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> solicitationSharesRefs(
+    Expression<bool> Function($$SolicitationSharesTableFilterComposer f) f,
+  ) {
+    final $$SolicitationSharesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.solicitationShares,
+      getReferencedColumn: (t) => t.solicitationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationSharesTableFilterComposer(
+            $db: $db,
+            $table: $db.solicitationShares,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> solicitationResponsesRefs(
+    Expression<bool> Function($$SolicitationResponsesTableFilterComposer f) f,
+  ) {
+    final $$SolicitationResponsesTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.solicitationResponses,
+          getReferencedColumn: (t) => t.solicitationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SolicitationResponsesTableFilterComposer(
+                $db: $db,
+                $table: $db.solicitationResponses,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$SolicitationsTableOrderingComposer
@@ -11291,12 +15146,22 @@ class $$SolicitationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get loadedAmount => $composableBuilder(
+    column: $table.loadedAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get remainingAmount => $composableBuilder(
+    column: $table.remainingAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get observacao => $composableBuilder(
     column: $table.observacao,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get status => $composableBuilder(
+  ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
   );
@@ -11306,8 +15171,8 @@ class $$SolicitationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get adminId => $composableBuilder(
-    column: $table.adminId,
+  ColumnOrderings<String> get rejectionReason => $composableBuilder(
+    column: $table.rejectionReason,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -11328,6 +15193,11 @@ class $$SolicitationsTableOrderingComposer
 
   ColumnOrderings<DateTime> get rejectedAt => $composableBuilder(
     column: $table.rejectedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -11400,6 +15270,75 @@ class $$SolicitationsTableOrderingComposer
         );
     return composer;
   }
+
+  $$UsersTableOrderingComposer get approvedBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.approvedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get rejectedBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.rejectedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get deletedBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deletedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$SolicitationsTableAnnotationComposer
@@ -11417,19 +15356,31 @@ class $$SolicitationsTableAnnotationComposer
   GeneratedColumn<double> get valor =>
       $composableBuilder(column: $table.valor, builder: (column) => column);
 
+  GeneratedColumn<double> get loadedAmount => $composableBuilder(
+    column: $table.loadedAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get remainingAmount => $composableBuilder(
+    column: $table.remainingAmount,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get observacao => $composableBuilder(
     column: $table.observacao,
     builder: (column) => column,
   );
 
-  GeneratedColumn<int> get status =>
+  GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
   GeneratedColumn<String> get notaAdmin =>
       $composableBuilder(column: $table.notaAdmin, builder: (column) => column);
 
-  GeneratedColumn<int> get adminId =>
-      $composableBuilder(column: $table.adminId, builder: (column) => column);
+  GeneratedColumn<String> get rejectionReason => $composableBuilder(
+    column: $table.rejectionReason,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -11446,6 +15397,9 @@ class $$SolicitationsTableAnnotationComposer
     column: $table.rejectedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   $$UsersTableAnnotationComposer get vendedorId {
     final $$UsersTableAnnotationComposer composer = $composerBuilder(
@@ -11517,6 +15471,205 @@ class $$SolicitationsTableAnnotationComposer
         );
     return composer;
   }
+
+  $$UsersTableAnnotationComposer get approvedBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.approvedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get rejectedBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.rejectedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get deletedBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deletedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> solicitationMessagesRefs<T extends Object>(
+    Expression<T> Function($$SolicitationMessagesTableAnnotationComposer a) f,
+  ) {
+    final $$SolicitationMessagesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.solicitationMessages,
+          getReferencedColumn: (t) => t.solicitationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SolicitationMessagesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.solicitationMessages,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> solicitationLoadsRefs<T extends Object>(
+    Expression<T> Function($$SolicitationLoadsTableAnnotationComposer a) f,
+  ) {
+    final $$SolicitationLoadsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.solicitationLoads,
+          getReferencedColumn: (t) => t.solicitationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SolicitationLoadsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.solicitationLoads,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> solicitationAuditsRefs<T extends Object>(
+    Expression<T> Function($$SolicitationAuditsTableAnnotationComposer a) f,
+  ) {
+    final $$SolicitationAuditsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.solicitationAudits,
+          getReferencedColumn: (t) => t.solicitationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SolicitationAuditsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.solicitationAudits,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> solicitationSharesRefs<T extends Object>(
+    Expression<T> Function($$SolicitationSharesTableAnnotationComposer a) f,
+  ) {
+    final $$SolicitationSharesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.solicitationShares,
+          getReferencedColumn: (t) => t.solicitationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SolicitationSharesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.solicitationShares,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> solicitationResponsesRefs<T extends Object>(
+    Expression<T> Function($$SolicitationResponsesTableAnnotationComposer a) f,
+  ) {
+    final $$SolicitationResponsesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.solicitationResponses,
+          getReferencedColumn: (t) => t.solicitationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SolicitationResponsesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.solicitationResponses,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$SolicitationsTableTableManager
@@ -11532,7 +15685,19 @@ class $$SolicitationsTableTableManager
           $$SolicitationsTableUpdateCompanionBuilder,
           (Solicitation, $$SolicitationsTableReferences),
           Solicitation,
-          PrefetchHooks Function({bool vendedorId, bool typeId, bool subtypeId})
+          PrefetchHooks Function({
+            bool vendedorId,
+            bool typeId,
+            bool subtypeId,
+            bool approvedBy,
+            bool rejectedBy,
+            bool deletedBy,
+            bool solicitationMessagesRefs,
+            bool solicitationLoadsRefs,
+            bool solicitationAuditsRefs,
+            bool solicitationSharesRefs,
+            bool solicitationResponsesRefs,
+          })
         > {
   $$SolicitationsTableTableManager(_$AppDatabase db, $SolicitationsTable table)
     : super(
@@ -11552,28 +15717,40 @@ class $$SolicitationsTableTableManager
                 Value<int> typeId = const Value.absent(),
                 Value<int> subtypeId = const Value.absent(),
                 Value<double> valor = const Value.absent(),
+                Value<double> loadedAmount = const Value.absent(),
+                Value<double> remainingAmount = const Value.absent(),
                 Value<String?> observacao = const Value.absent(),
-                Value<int> status = const Value.absent(),
+                Value<String> status = const Value.absent(),
                 Value<String?> notaAdmin = const Value.absent(),
-                Value<int?> adminId = const Value.absent(),
+                Value<String?> rejectionReason = const Value.absent(),
+                Value<int?> approvedBy = const Value.absent(),
+                Value<int?> rejectedBy = const Value.absent(),
+                Value<int?> deletedBy = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<DateTime?> approvedAt = const Value.absent(),
                 Value<DateTime?> rejectedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
               }) => SolicitationsCompanion(
                 id: id,
                 vendedorId: vendedorId,
                 typeId: typeId,
                 subtypeId: subtypeId,
                 valor: valor,
+                loadedAmount: loadedAmount,
+                remainingAmount: remainingAmount,
                 observacao: observacao,
                 status: status,
                 notaAdmin: notaAdmin,
-                adminId: adminId,
+                rejectionReason: rejectionReason,
+                approvedBy: approvedBy,
+                rejectedBy: rejectedBy,
+                deletedBy: deletedBy,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 approvedAt: approvedAt,
                 rejectedAt: rejectedAt,
+                deletedAt: deletedAt,
               ),
           createCompanionCallback:
               ({
@@ -11582,28 +15759,40 @@ class $$SolicitationsTableTableManager
                 required int typeId,
                 required int subtypeId,
                 required double valor,
+                Value<double> loadedAmount = const Value.absent(),
+                Value<double> remainingAmount = const Value.absent(),
                 Value<String?> observacao = const Value.absent(),
-                Value<int> status = const Value.absent(),
+                Value<String> status = const Value.absent(),
                 Value<String?> notaAdmin = const Value.absent(),
-                Value<int?> adminId = const Value.absent(),
+                Value<String?> rejectionReason = const Value.absent(),
+                Value<int?> approvedBy = const Value.absent(),
+                Value<int?> rejectedBy = const Value.absent(),
+                Value<int?> deletedBy = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<DateTime?> approvedAt = const Value.absent(),
                 Value<DateTime?> rejectedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
               }) => SolicitationsCompanion.insert(
                 id: id,
                 vendedorId: vendedorId,
                 typeId: typeId,
                 subtypeId: subtypeId,
                 valor: valor,
+                loadedAmount: loadedAmount,
+                remainingAmount: remainingAmount,
                 observacao: observacao,
                 status: status,
                 notaAdmin: notaAdmin,
-                adminId: adminId,
+                rejectionReason: rejectionReason,
+                approvedBy: approvedBy,
+                rejectedBy: rejectedBy,
+                deletedBy: deletedBy,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 approvedAt: approvedAt,
                 rejectedAt: rejectedAt,
+                deletedAt: deletedAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -11614,10 +15803,28 @@ class $$SolicitationsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({vendedorId = false, typeId = false, subtypeId = false}) {
+              ({
+                vendedorId = false,
+                typeId = false,
+                subtypeId = false,
+                approvedBy = false,
+                rejectedBy = false,
+                deletedBy = false,
+                solicitationMessagesRefs = false,
+                solicitationLoadsRefs = false,
+                solicitationAuditsRefs = false,
+                solicitationSharesRefs = false,
+                solicitationResponsesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [],
+                  explicitlyWatchedTables: [
+                    if (solicitationMessagesRefs) db.solicitationMessages,
+                    if (solicitationLoadsRefs) db.solicitationLoads,
+                    if (solicitationAuditsRefs) db.solicitationAudits,
+                    if (solicitationSharesRefs) db.solicitationShares,
+                    if (solicitationResponsesRefs) db.solicitationResponses,
+                  ],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -11679,11 +15886,162 @@ class $$SolicitationsTableTableManager
                                   )
                                   as T;
                         }
+                        if (approvedBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.approvedBy,
+                                    referencedTable:
+                                        $$SolicitationsTableReferences
+                                            ._approvedByTable(db),
+                                    referencedColumn:
+                                        $$SolicitationsTableReferences
+                                            ._approvedByTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (rejectedBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.rejectedBy,
+                                    referencedTable:
+                                        $$SolicitationsTableReferences
+                                            ._rejectedByTable(db),
+                                    referencedColumn:
+                                        $$SolicitationsTableReferences
+                                            ._rejectedByTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (deletedBy) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.deletedBy,
+                                    referencedTable:
+                                        $$SolicitationsTableReferences
+                                            ._deletedByTable(db),
+                                    referencedColumn:
+                                        $$SolicitationsTableReferences
+                                            ._deletedByTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
                         return state;
                       },
                   getPrefetchedDataCallback: (items) async {
-                    return [];
+                    return [
+                      if (solicitationMessagesRefs)
+                        await $_getPrefetchedData<
+                          Solicitation,
+                          $SolicitationsTable,
+                          SolicitationMessage
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SolicitationsTableReferences
+                              ._solicitationMessagesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SolicitationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).solicitationMessagesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.solicitationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (solicitationLoadsRefs)
+                        await $_getPrefetchedData<
+                          Solicitation,
+                          $SolicitationsTable,
+                          SolicitationLoad
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SolicitationsTableReferences
+                              ._solicitationLoadsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SolicitationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).solicitationLoadsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.solicitationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (solicitationAuditsRefs)
+                        await $_getPrefetchedData<
+                          Solicitation,
+                          $SolicitationsTable,
+                          SolicitationAudit
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SolicitationsTableReferences
+                              ._solicitationAuditsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SolicitationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).solicitationAuditsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.solicitationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (solicitationSharesRefs)
+                        await $_getPrefetchedData<
+                          Solicitation,
+                          $SolicitationsTable,
+                          SolicitationShare
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SolicitationsTableReferences
+                              ._solicitationSharesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SolicitationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).solicitationSharesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.solicitationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (solicitationResponsesRefs)
+                        await $_getPrefetchedData<
+                          Solicitation,
+                          $SolicitationsTable,
+                          SolicitationResponse
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SolicitationsTableReferences
+                              ._solicitationResponsesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SolicitationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).solicitationResponsesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.solicitationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
                 );
               },
@@ -11703,7 +16061,2445 @@ typedef $$SolicitationsTableProcessedTableManager =
       $$SolicitationsTableUpdateCompanionBuilder,
       (Solicitation, $$SolicitationsTableReferences),
       Solicitation,
-      PrefetchHooks Function({bool vendedorId, bool typeId, bool subtypeId})
+      PrefetchHooks Function({
+        bool vendedorId,
+        bool typeId,
+        bool subtypeId,
+        bool approvedBy,
+        bool rejectedBy,
+        bool deletedBy,
+        bool solicitationMessagesRefs,
+        bool solicitationLoadsRefs,
+        bool solicitationAuditsRefs,
+        bool solicitationSharesRefs,
+        bool solicitationResponsesRefs,
+      })
+    >;
+typedef $$SolicitationMessagesTableCreateCompanionBuilder =
+    SolicitationMessagesCompanion Function({
+      Value<int> id,
+      required int solicitationId,
+      required int senderId,
+      required String message,
+      Value<String?> attachment,
+      Value<String?> attachmentType,
+      Value<bool> isRead,
+      Value<DateTime> createdAt,
+    });
+typedef $$SolicitationMessagesTableUpdateCompanionBuilder =
+    SolicitationMessagesCompanion Function({
+      Value<int> id,
+      Value<int> solicitationId,
+      Value<int> senderId,
+      Value<String> message,
+      Value<String?> attachment,
+      Value<String?> attachmentType,
+      Value<bool> isRead,
+      Value<DateTime> createdAt,
+    });
+
+final class $$SolicitationMessagesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $SolicitationMessagesTable,
+          SolicitationMessage
+        > {
+  $$SolicitationMessagesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SolicitationsTable _solicitationIdTable(_$AppDatabase db) =>
+      db.solicitations.createAlias(
+        $_aliasNameGenerator(
+          db.solicitationMessages.solicitationId,
+          db.solicitations.id,
+        ),
+      );
+
+  $$SolicitationsTableProcessedTableManager get solicitationId {
+    final $_column = $_itemColumn<int>('solicitation_id')!;
+
+    final manager = $$SolicitationsTableTableManager(
+      $_db,
+      $_db.solicitations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_solicitationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _senderIdTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.solicitationMessages.senderId, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager get senderId {
+    final $_column = $_itemColumn<int>('sender_id')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_senderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SolicitationMessagesTableFilterComposer
+    extends Composer<_$AppDatabase, $SolicitationMessagesTable> {
+  $$SolicitationMessagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get message => $composableBuilder(
+    column: $table.message,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attachment => $composableBuilder(
+    column: $table.attachment,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attachmentType => $composableBuilder(
+    column: $table.attachmentType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isRead => $composableBuilder(
+    column: $table.isRead,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SolicitationsTableFilterComposer get solicitationId {
+    final $$SolicitationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableFilterComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get senderId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.senderId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationMessagesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SolicitationMessagesTable> {
+  $$SolicitationMessagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get message => $composableBuilder(
+    column: $table.message,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get attachment => $composableBuilder(
+    column: $table.attachment,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get attachmentType => $composableBuilder(
+    column: $table.attachmentType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isRead => $composableBuilder(
+    column: $table.isRead,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SolicitationsTableOrderingComposer get solicitationId {
+    final $$SolicitationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get senderId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.senderId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationMessagesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SolicitationMessagesTable> {
+  $$SolicitationMessagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get message =>
+      $composableBuilder(column: $table.message, builder: (column) => column);
+
+  GeneratedColumn<String> get attachment => $composableBuilder(
+    column: $table.attachment,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get attachmentType => $composableBuilder(
+    column: $table.attachmentType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isRead =>
+      $composableBuilder(column: $table.isRead, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$SolicitationsTableAnnotationComposer get solicitationId {
+    final $$SolicitationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get senderId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.senderId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationMessagesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SolicitationMessagesTable,
+          SolicitationMessage,
+          $$SolicitationMessagesTableFilterComposer,
+          $$SolicitationMessagesTableOrderingComposer,
+          $$SolicitationMessagesTableAnnotationComposer,
+          $$SolicitationMessagesTableCreateCompanionBuilder,
+          $$SolicitationMessagesTableUpdateCompanionBuilder,
+          (SolicitationMessage, $$SolicitationMessagesTableReferences),
+          SolicitationMessage,
+          PrefetchHooks Function({bool solicitationId, bool senderId})
+        > {
+  $$SolicitationMessagesTableTableManager(
+    _$AppDatabase db,
+    $SolicitationMessagesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SolicitationMessagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SolicitationMessagesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SolicitationMessagesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> solicitationId = const Value.absent(),
+                Value<int> senderId = const Value.absent(),
+                Value<String> message = const Value.absent(),
+                Value<String?> attachment = const Value.absent(),
+                Value<String?> attachmentType = const Value.absent(),
+                Value<bool> isRead = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SolicitationMessagesCompanion(
+                id: id,
+                solicitationId: solicitationId,
+                senderId: senderId,
+                message: message,
+                attachment: attachment,
+                attachmentType: attachmentType,
+                isRead: isRead,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int solicitationId,
+                required int senderId,
+                required String message,
+                Value<String?> attachment = const Value.absent(),
+                Value<String?> attachmentType = const Value.absent(),
+                Value<bool> isRead = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SolicitationMessagesCompanion.insert(
+                id: id,
+                solicitationId: solicitationId,
+                senderId: senderId,
+                message: message,
+                attachment: attachment,
+                attachmentType: attachmentType,
+                isRead: isRead,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$SolicitationMessagesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({solicitationId = false, senderId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (solicitationId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.solicitationId,
+                                referencedTable:
+                                    $$SolicitationMessagesTableReferences
+                                        ._solicitationIdTable(db),
+                                referencedColumn:
+                                    $$SolicitationMessagesTableReferences
+                                        ._solicitationIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (senderId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.senderId,
+                                referencedTable:
+                                    $$SolicitationMessagesTableReferences
+                                        ._senderIdTable(db),
+                                referencedColumn:
+                                    $$SolicitationMessagesTableReferences
+                                        ._senderIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SolicitationMessagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SolicitationMessagesTable,
+      SolicitationMessage,
+      $$SolicitationMessagesTableFilterComposer,
+      $$SolicitationMessagesTableOrderingComposer,
+      $$SolicitationMessagesTableAnnotationComposer,
+      $$SolicitationMessagesTableCreateCompanionBuilder,
+      $$SolicitationMessagesTableUpdateCompanionBuilder,
+      (SolicitationMessage, $$SolicitationMessagesTableReferences),
+      SolicitationMessage,
+      PrefetchHooks Function({bool solicitationId, bool senderId})
+    >;
+typedef $$SolicitationLoadsTableCreateCompanionBuilder =
+    SolicitationLoadsCompanion Function({
+      Value<int> id,
+      required int solicitationId,
+      required double amount,
+      Value<String?> notes,
+      required int loadedBy,
+      Value<DateTime> createdAt,
+    });
+typedef $$SolicitationLoadsTableUpdateCompanionBuilder =
+    SolicitationLoadsCompanion Function({
+      Value<int> id,
+      Value<int> solicitationId,
+      Value<double> amount,
+      Value<String?> notes,
+      Value<int> loadedBy,
+      Value<DateTime> createdAt,
+    });
+
+final class $$SolicitationLoadsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $SolicitationLoadsTable,
+          SolicitationLoad
+        > {
+  $$SolicitationLoadsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SolicitationsTable _solicitationIdTable(_$AppDatabase db) =>
+      db.solicitations.createAlias(
+        $_aliasNameGenerator(
+          db.solicitationLoads.solicitationId,
+          db.solicitations.id,
+        ),
+      );
+
+  $$SolicitationsTableProcessedTableManager get solicitationId {
+    final $_column = $_itemColumn<int>('solicitation_id')!;
+
+    final manager = $$SolicitationsTableTableManager(
+      $_db,
+      $_db.solicitations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_solicitationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _loadedByTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.solicitationLoads.loadedBy, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager get loadedBy {
+    final $_column = $_itemColumn<int>('loaded_by')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_loadedByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SolicitationLoadsTableFilterComposer
+    extends Composer<_$AppDatabase, $SolicitationLoadsTable> {
+  $$SolicitationLoadsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SolicitationsTableFilterComposer get solicitationId {
+    final $$SolicitationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableFilterComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get loadedBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.loadedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationLoadsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SolicitationLoadsTable> {
+  $$SolicitationLoadsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SolicitationsTableOrderingComposer get solicitationId {
+    final $$SolicitationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get loadedBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.loadedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationLoadsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SolicitationLoadsTable> {
+  $$SolicitationLoadsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$SolicitationsTableAnnotationComposer get solicitationId {
+    final $$SolicitationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get loadedBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.loadedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationLoadsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SolicitationLoadsTable,
+          SolicitationLoad,
+          $$SolicitationLoadsTableFilterComposer,
+          $$SolicitationLoadsTableOrderingComposer,
+          $$SolicitationLoadsTableAnnotationComposer,
+          $$SolicitationLoadsTableCreateCompanionBuilder,
+          $$SolicitationLoadsTableUpdateCompanionBuilder,
+          (SolicitationLoad, $$SolicitationLoadsTableReferences),
+          SolicitationLoad,
+          PrefetchHooks Function({bool solicitationId, bool loadedBy})
+        > {
+  $$SolicitationLoadsTableTableManager(
+    _$AppDatabase db,
+    $SolicitationLoadsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SolicitationLoadsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SolicitationLoadsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SolicitationLoadsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> solicitationId = const Value.absent(),
+                Value<double> amount = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> loadedBy = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SolicitationLoadsCompanion(
+                id: id,
+                solicitationId: solicitationId,
+                amount: amount,
+                notes: notes,
+                loadedBy: loadedBy,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int solicitationId,
+                required double amount,
+                Value<String?> notes = const Value.absent(),
+                required int loadedBy,
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SolicitationLoadsCompanion.insert(
+                id: id,
+                solicitationId: solicitationId,
+                amount: amount,
+                notes: notes,
+                loadedBy: loadedBy,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$SolicitationLoadsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({solicitationId = false, loadedBy = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (solicitationId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.solicitationId,
+                                referencedTable:
+                                    $$SolicitationLoadsTableReferences
+                                        ._solicitationIdTable(db),
+                                referencedColumn:
+                                    $$SolicitationLoadsTableReferences
+                                        ._solicitationIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (loadedBy) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.loadedBy,
+                                referencedTable:
+                                    $$SolicitationLoadsTableReferences
+                                        ._loadedByTable(db),
+                                referencedColumn:
+                                    $$SolicitationLoadsTableReferences
+                                        ._loadedByTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SolicitationLoadsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SolicitationLoadsTable,
+      SolicitationLoad,
+      $$SolicitationLoadsTableFilterComposer,
+      $$SolicitationLoadsTableOrderingComposer,
+      $$SolicitationLoadsTableAnnotationComposer,
+      $$SolicitationLoadsTableCreateCompanionBuilder,
+      $$SolicitationLoadsTableUpdateCompanionBuilder,
+      (SolicitationLoad, $$SolicitationLoadsTableReferences),
+      SolicitationLoad,
+      PrefetchHooks Function({bool solicitationId, bool loadedBy})
+    >;
+typedef $$SolicitationAuditsTableCreateCompanionBuilder =
+    SolicitationAuditsCompanion Function({
+      Value<int> id,
+      required int solicitationId,
+      required int userId,
+      required String action,
+      Value<String?> oldData,
+      Value<String?> newData,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+    });
+typedef $$SolicitationAuditsTableUpdateCompanionBuilder =
+    SolicitationAuditsCompanion Function({
+      Value<int> id,
+      Value<int> solicitationId,
+      Value<int> userId,
+      Value<String> action,
+      Value<String?> oldData,
+      Value<String?> newData,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+    });
+
+final class $$SolicitationAuditsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $SolicitationAuditsTable,
+          SolicitationAudit
+        > {
+  $$SolicitationAuditsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SolicitationsTable _solicitationIdTable(_$AppDatabase db) =>
+      db.solicitations.createAlias(
+        $_aliasNameGenerator(
+          db.solicitationAudits.solicitationId,
+          db.solicitations.id,
+        ),
+      );
+
+  $$SolicitationsTableProcessedTableManager get solicitationId {
+    final $_column = $_itemColumn<int>('solicitation_id')!;
+
+    final manager = $$SolicitationsTableTableManager(
+      $_db,
+      $_db.solicitations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_solicitationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _userIdTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.solicitationAudits.userId, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager get userId {
+    final $_column = $_itemColumn<int>('user_id')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SolicitationAuditsTableFilterComposer
+    extends Composer<_$AppDatabase, $SolicitationAuditsTable> {
+  $$SolicitationAuditsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get oldData => $composableBuilder(
+    column: $table.oldData,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get newData => $composableBuilder(
+    column: $table.newData,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SolicitationsTableFilterComposer get solicitationId {
+    final $$SolicitationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableFilterComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationAuditsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SolicitationAuditsTable> {
+  $$SolicitationAuditsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get oldData => $composableBuilder(
+    column: $table.oldData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get newData => $composableBuilder(
+    column: $table.newData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SolicitationsTableOrderingComposer get solicitationId {
+    final $$SolicitationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationAuditsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SolicitationAuditsTable> {
+  $$SolicitationAuditsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get oldData =>
+      $composableBuilder(column: $table.oldData, builder: (column) => column);
+
+  GeneratedColumn<String> get newData =>
+      $composableBuilder(column: $table.newData, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$SolicitationsTableAnnotationComposer get solicitationId {
+    final $$SolicitationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationAuditsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SolicitationAuditsTable,
+          SolicitationAudit,
+          $$SolicitationAuditsTableFilterComposer,
+          $$SolicitationAuditsTableOrderingComposer,
+          $$SolicitationAuditsTableAnnotationComposer,
+          $$SolicitationAuditsTableCreateCompanionBuilder,
+          $$SolicitationAuditsTableUpdateCompanionBuilder,
+          (SolicitationAudit, $$SolicitationAuditsTableReferences),
+          SolicitationAudit,
+          PrefetchHooks Function({bool solicitationId, bool userId})
+        > {
+  $$SolicitationAuditsTableTableManager(
+    _$AppDatabase db,
+    $SolicitationAuditsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SolicitationAuditsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SolicitationAuditsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SolicitationAuditsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> solicitationId = const Value.absent(),
+                Value<int> userId = const Value.absent(),
+                Value<String> action = const Value.absent(),
+                Value<String?> oldData = const Value.absent(),
+                Value<String?> newData = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SolicitationAuditsCompanion(
+                id: id,
+                solicitationId: solicitationId,
+                userId: userId,
+                action: action,
+                oldData: oldData,
+                newData: newData,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int solicitationId,
+                required int userId,
+                required String action,
+                Value<String?> oldData = const Value.absent(),
+                Value<String?> newData = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SolicitationAuditsCompanion.insert(
+                id: id,
+                solicitationId: solicitationId,
+                userId: userId,
+                action: action,
+                oldData: oldData,
+                newData: newData,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$SolicitationAuditsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({solicitationId = false, userId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (solicitationId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.solicitationId,
+                                referencedTable:
+                                    $$SolicitationAuditsTableReferences
+                                        ._solicitationIdTable(db),
+                                referencedColumn:
+                                    $$SolicitationAuditsTableReferences
+                                        ._solicitationIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (userId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.userId,
+                                referencedTable:
+                                    $$SolicitationAuditsTableReferences
+                                        ._userIdTable(db),
+                                referencedColumn:
+                                    $$SolicitationAuditsTableReferences
+                                        ._userIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SolicitationAuditsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SolicitationAuditsTable,
+      SolicitationAudit,
+      $$SolicitationAuditsTableFilterComposer,
+      $$SolicitationAuditsTableOrderingComposer,
+      $$SolicitationAuditsTableAnnotationComposer,
+      $$SolicitationAuditsTableCreateCompanionBuilder,
+      $$SolicitationAuditsTableUpdateCompanionBuilder,
+      (SolicitationAudit, $$SolicitationAuditsTableReferences),
+      SolicitationAudit,
+      PrefetchHooks Function({bool solicitationId, bool userId})
+    >;
+typedef $$SolicitationSharesTableCreateCompanionBuilder =
+    SolicitationSharesCompanion Function({
+      Value<int> id,
+      required int solicitationId,
+      required int sharedBy,
+      required String channel,
+      Value<String?> recipient,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+    });
+typedef $$SolicitationSharesTableUpdateCompanionBuilder =
+    SolicitationSharesCompanion Function({
+      Value<int> id,
+      Value<int> solicitationId,
+      Value<int> sharedBy,
+      Value<String> channel,
+      Value<String?> recipient,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+    });
+
+final class $$SolicitationSharesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $SolicitationSharesTable,
+          SolicitationShare
+        > {
+  $$SolicitationSharesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SolicitationsTable _solicitationIdTable(_$AppDatabase db) =>
+      db.solicitations.createAlias(
+        $_aliasNameGenerator(
+          db.solicitationShares.solicitationId,
+          db.solicitations.id,
+        ),
+      );
+
+  $$SolicitationsTableProcessedTableManager get solicitationId {
+    final $_column = $_itemColumn<int>('solicitation_id')!;
+
+    final manager = $$SolicitationsTableTableManager(
+      $_db,
+      $_db.solicitations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_solicitationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _sharedByTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.solicitationShares.sharedBy, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager get sharedBy {
+    final $_column = $_itemColumn<int>('shared_by')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sharedByTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SolicitationSharesTableFilterComposer
+    extends Composer<_$AppDatabase, $SolicitationSharesTable> {
+  $$SolicitationSharesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recipient => $composableBuilder(
+    column: $table.recipient,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SolicitationsTableFilterComposer get solicitationId {
+    final $$SolicitationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableFilterComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get sharedBy {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sharedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationSharesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SolicitationSharesTable> {
+  $$SolicitationSharesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get channel => $composableBuilder(
+    column: $table.channel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recipient => $composableBuilder(
+    column: $table.recipient,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SolicitationsTableOrderingComposer get solicitationId {
+    final $$SolicitationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get sharedBy {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sharedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationSharesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SolicitationSharesTable> {
+  $$SolicitationSharesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get channel =>
+      $composableBuilder(column: $table.channel, builder: (column) => column);
+
+  GeneratedColumn<String> get recipient =>
+      $composableBuilder(column: $table.recipient, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$SolicitationsTableAnnotationComposer get solicitationId {
+    final $$SolicitationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get sharedBy {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sharedBy,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationSharesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SolicitationSharesTable,
+          SolicitationShare,
+          $$SolicitationSharesTableFilterComposer,
+          $$SolicitationSharesTableOrderingComposer,
+          $$SolicitationSharesTableAnnotationComposer,
+          $$SolicitationSharesTableCreateCompanionBuilder,
+          $$SolicitationSharesTableUpdateCompanionBuilder,
+          (SolicitationShare, $$SolicitationSharesTableReferences),
+          SolicitationShare,
+          PrefetchHooks Function({bool solicitationId, bool sharedBy})
+        > {
+  $$SolicitationSharesTableTableManager(
+    _$AppDatabase db,
+    $SolicitationSharesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SolicitationSharesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SolicitationSharesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SolicitationSharesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> solicitationId = const Value.absent(),
+                Value<int> sharedBy = const Value.absent(),
+                Value<String> channel = const Value.absent(),
+                Value<String?> recipient = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SolicitationSharesCompanion(
+                id: id,
+                solicitationId: solicitationId,
+                sharedBy: sharedBy,
+                channel: channel,
+                recipient: recipient,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int solicitationId,
+                required int sharedBy,
+                required String channel,
+                Value<String?> recipient = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SolicitationSharesCompanion.insert(
+                id: id,
+                solicitationId: solicitationId,
+                sharedBy: sharedBy,
+                channel: channel,
+                recipient: recipient,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$SolicitationSharesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({solicitationId = false, sharedBy = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (solicitationId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.solicitationId,
+                                referencedTable:
+                                    $$SolicitationSharesTableReferences
+                                        ._solicitationIdTable(db),
+                                referencedColumn:
+                                    $$SolicitationSharesTableReferences
+                                        ._solicitationIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (sharedBy) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.sharedBy,
+                                referencedTable:
+                                    $$SolicitationSharesTableReferences
+                                        ._sharedByTable(db),
+                                referencedColumn:
+                                    $$SolicitationSharesTableReferences
+                                        ._sharedByTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SolicitationSharesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SolicitationSharesTable,
+      SolicitationShare,
+      $$SolicitationSharesTableFilterComposer,
+      $$SolicitationSharesTableOrderingComposer,
+      $$SolicitationSharesTableAnnotationComposer,
+      $$SolicitationSharesTableCreateCompanionBuilder,
+      $$SolicitationSharesTableUpdateCompanionBuilder,
+      (SolicitationShare, $$SolicitationSharesTableReferences),
+      SolicitationShare,
+      PrefetchHooks Function({bool solicitationId, bool sharedBy})
+    >;
+typedef $$SolicitationResponsesTableCreateCompanionBuilder =
+    SolicitationResponsesCompanion Function({
+      Value<int> id,
+      required int solicitationId,
+      required int responderId,
+      required String action,
+      required String message,
+      Value<String?> reason,
+      Value<double?> amount,
+      Value<bool> shared,
+      Value<DateTime?> sharedAt,
+      Value<String?> shareChannel,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+typedef $$SolicitationResponsesTableUpdateCompanionBuilder =
+    SolicitationResponsesCompanion Function({
+      Value<int> id,
+      Value<int> solicitationId,
+      Value<int> responderId,
+      Value<String> action,
+      Value<String> message,
+      Value<String?> reason,
+      Value<double?> amount,
+      Value<bool> shared,
+      Value<DateTime?> sharedAt,
+      Value<String?> shareChannel,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$SolicitationResponsesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $SolicitationResponsesTable,
+          SolicitationResponse
+        > {
+  $$SolicitationResponsesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SolicitationsTable _solicitationIdTable(_$AppDatabase db) =>
+      db.solicitations.createAlias(
+        $_aliasNameGenerator(
+          db.solicitationResponses.solicitationId,
+          db.solicitations.id,
+        ),
+      );
+
+  $$SolicitationsTableProcessedTableManager get solicitationId {
+    final $_column = $_itemColumn<int>('solicitation_id')!;
+
+    final manager = $$SolicitationsTableTableManager(
+      $_db,
+      $_db.solicitations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_solicitationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _responderIdTable(_$AppDatabase db) =>
+      db.users.createAlias(
+        $_aliasNameGenerator(db.solicitationResponses.responderId, db.users.id),
+      );
+
+  $$UsersTableProcessedTableManager get responderId {
+    final $_column = $_itemColumn<int>('responder_id')!;
+
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_responderIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SolicitationResponsesTableFilterComposer
+    extends Composer<_$AppDatabase, $SolicitationResponsesTable> {
+  $$SolicitationResponsesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get message => $composableBuilder(
+    column: $table.message,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get shared => $composableBuilder(
+    column: $table.shared,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get sharedAt => $composableBuilder(
+    column: $table.sharedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shareChannel => $composableBuilder(
+    column: $table.shareChannel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SolicitationsTableFilterComposer get solicitationId {
+    final $$SolicitationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableFilterComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get responderId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.responderId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationResponsesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SolicitationResponsesTable> {
+  $$SolicitationResponsesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get message => $composableBuilder(
+    column: $table.message,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get shared => $composableBuilder(
+    column: $table.shared,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get sharedAt => $composableBuilder(
+    column: $table.sharedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shareChannel => $composableBuilder(
+    column: $table.shareChannel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SolicitationsTableOrderingComposer get solicitationId {
+    final $$SolicitationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get responderId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.responderId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationResponsesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SolicitationResponsesTable> {
+  $$SolicitationResponsesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get message =>
+      $composableBuilder(column: $table.message, builder: (column) => column);
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<bool> get shared =>
+      $composableBuilder(column: $table.shared, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get sharedAt =>
+      $composableBuilder(column: $table.sharedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get shareChannel => $composableBuilder(
+    column: $table.shareChannel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$SolicitationsTableAnnotationComposer get solicitationId {
+    final $$SolicitationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.solicitationId,
+      referencedTable: $db.solicitations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.solicitations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get responderId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.responderId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitationResponsesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SolicitationResponsesTable,
+          SolicitationResponse,
+          $$SolicitationResponsesTableFilterComposer,
+          $$SolicitationResponsesTableOrderingComposer,
+          $$SolicitationResponsesTableAnnotationComposer,
+          $$SolicitationResponsesTableCreateCompanionBuilder,
+          $$SolicitationResponsesTableUpdateCompanionBuilder,
+          (SolicitationResponse, $$SolicitationResponsesTableReferences),
+          SolicitationResponse,
+          PrefetchHooks Function({bool solicitationId, bool responderId})
+        > {
+  $$SolicitationResponsesTableTableManager(
+    _$AppDatabase db,
+    $SolicitationResponsesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SolicitationResponsesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$SolicitationResponsesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SolicitationResponsesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> solicitationId = const Value.absent(),
+                Value<int> responderId = const Value.absent(),
+                Value<String> action = const Value.absent(),
+                Value<String> message = const Value.absent(),
+                Value<String?> reason = const Value.absent(),
+                Value<double?> amount = const Value.absent(),
+                Value<bool> shared = const Value.absent(),
+                Value<DateTime?> sharedAt = const Value.absent(),
+                Value<String?> shareChannel = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => SolicitationResponsesCompanion(
+                id: id,
+                solicitationId: solicitationId,
+                responderId: responderId,
+                action: action,
+                message: message,
+                reason: reason,
+                amount: amount,
+                shared: shared,
+                sharedAt: sharedAt,
+                shareChannel: shareChannel,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int solicitationId,
+                required int responderId,
+                required String action,
+                required String message,
+                Value<String?> reason = const Value.absent(),
+                Value<double?> amount = const Value.absent(),
+                Value<bool> shared = const Value.absent(),
+                Value<DateTime?> sharedAt = const Value.absent(),
+                Value<String?> shareChannel = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => SolicitationResponsesCompanion.insert(
+                id: id,
+                solicitationId: solicitationId,
+                responderId: responderId,
+                action: action,
+                message: message,
+                reason: reason,
+                amount: amount,
+                shared: shared,
+                sharedAt: sharedAt,
+                shareChannel: shareChannel,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$SolicitationResponsesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({solicitationId = false, responderId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (solicitationId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.solicitationId,
+                                    referencedTable:
+                                        $$SolicitationResponsesTableReferences
+                                            ._solicitationIdTable(db),
+                                    referencedColumn:
+                                        $$SolicitationResponsesTableReferences
+                                            ._solicitationIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (responderId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.responderId,
+                                    referencedTable:
+                                        $$SolicitationResponsesTableReferences
+                                            ._responderIdTable(db),
+                                    referencedColumn:
+                                        $$SolicitationResponsesTableReferences
+                                            ._responderIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$SolicitationResponsesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SolicitationResponsesTable,
+      SolicitationResponse,
+      $$SolicitationResponsesTableFilterComposer,
+      $$SolicitationResponsesTableOrderingComposer,
+      $$SolicitationResponsesTableAnnotationComposer,
+      $$SolicitationResponsesTableCreateCompanionBuilder,
+      $$SolicitationResponsesTableUpdateCompanionBuilder,
+      (SolicitationResponse, $$SolicitationResponsesTableReferences),
+      SolicitationResponse,
+      PrefetchHooks Function({bool solicitationId, bool responderId})
     >;
 
 class $AppDatabaseManager {
@@ -11740,4 +18536,14 @@ class $AppDatabaseManager {
       );
   $$SolicitationsTableTableManager get solicitations =>
       $$SolicitationsTableTableManager(_db, _db.solicitations);
+  $$SolicitationMessagesTableTableManager get solicitationMessages =>
+      $$SolicitationMessagesTableTableManager(_db, _db.solicitationMessages);
+  $$SolicitationLoadsTableTableManager get solicitationLoads =>
+      $$SolicitationLoadsTableTableManager(_db, _db.solicitationLoads);
+  $$SolicitationAuditsTableTableManager get solicitationAudits =>
+      $$SolicitationAuditsTableTableManager(_db, _db.solicitationAudits);
+  $$SolicitationSharesTableTableManager get solicitationShares =>
+      $$SolicitationSharesTableTableManager(_db, _db.solicitationShares);
+  $$SolicitationResponsesTableTableManager get solicitationResponses =>
+      $$SolicitationResponsesTableTableManager(_db, _db.solicitationResponses);
 }

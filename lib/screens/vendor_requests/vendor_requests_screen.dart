@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:meu_app/core/enums/solicitation_status.dart';
 import 'package:meu_app/widgets/vendor_requests/vendor_requests_header.dart';
 import 'package:meu_app/widgets/vendor_requests/vendor_requests_stats.dart';
 import 'package:meu_app/widgets/vendor_requests/vendor_requests_tabs.dart';
@@ -35,7 +36,7 @@ class _VendorRequestsScreenState extends State<VendorRequestsScreen> {
   @override
   void initState() {
     super.initState();
-    VendorRequestsTab selectedTab = VendorRequestsTab.pending;
+    selectedTab = VendorRequestsTab.pending;
     loadData();
   }
 
@@ -329,38 +330,29 @@ class _VendorRequestsScreenState extends State<VendorRequestsScreen> {
     );
   }
 
-  Widget _statusBadge(int status) {
+  Widget _statusBadge(String status) {
     Color color;
     String text;
 
-    switch (status) {
-      case 2:
-        color = const Color(0xFF10B981);
-        text = 'Aprovada';
-        break;
-
-      case 3:
-        color = const Color(0xFFEF4444);
-        text = 'Rejeitada';
-        break;
-
-      default:
-        color = const Color(0xFFF59E0B);
-        text = 'Pendente';
+    if (status == SolicitationStatus.approved.value) {
+      color = const Color(0xFF10B981);
+      text = 'Aprovada';
+    } else if (status == SolicitationStatus.rejected.value) {
+      color = const Color(0xFFEF4444);
+      text = 'Rejeitada';
+    } else {
+      color = const Color(0xFFF59E0B);
+      text = 'Pendente';
     }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-
       decoration: BoxDecoration(
         color: color.withOpacity(.15),
-
         borderRadius: BorderRadius.circular(20),
       ),
-
       child: Text(
         text,
-
         style: TextStyle(color: color, fontWeight: FontWeight.bold),
       ),
     );
